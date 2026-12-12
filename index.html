@@ -1,0 +1,3635 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Mandarin Online Classroom · 识字与语序强化互动课堂</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --secondary: #ec4899;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --kaiti: "KaiTi", "STKaiti", "楷体", "BiauKai", "DFKai-SB", "Noto Serif SC", "Noto Serif TC", serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "PingFang TC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #db2777 100%);
+      color: #fff;
+      padding: 12px 22px;
+      box-shadow: 0 4px 18px rgba(79, 70, 229, 0.22);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge { background: rgba(255, 255, 255, 0.22); border-radius: 12px; padding: 6px 11px; font-size: 20px; }
+    .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: 0.4px; }
+    .brand p { font-size: 12px; opacity: 0.92; }
+
+    .controls-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .speed-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    .speed-control input[type="range"] { width: 68px; accent-color: #fde047; cursor: pointer; }
+
+    .lang-select {
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .lang-select option { color: #1e293b; background: #fff; }
+
+    .top-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.16s ease;
+    }
+
+    .btn-preset {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-preset:hover, .btn-preset.active { background: #fff; color: var(--primary-dark); }
+
+    .btn-script-toggle {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-script-toggle.trad { background: #a5f3fc; color: #0f172a; border-color: #67e8f9; }
+
+    .btn-export {
+      background: #fde047;
+      color: #1e1b4b;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-export:hover { background: #fef08a; transform: translateY(-1px); }
+
+    .nav-wrap { background: #fff; border-bottom: 1px solid var(--border); padding: 0 20px; }
+
+    .nav-tabs {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 0;
+    }
+
+    .tab-btn {
+      border: 1.5px solid transparent;
+      background: #f1f5f9;
+      color: #475569;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover { background: #e2e8f0; }
+
+    .tab-btn.active {
+      background: #eef2ff;
+      color: var(--primary-dark);
+      border-color: var(--primary);
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.14);
+    }
+
+    .tab-btn.builder-tab {
+      margin-left: auto;
+      background: linear-gradient(135deg, #fdf2f8, #eef2ff);
+      color: #be185d;
+      border-color: #f9a8d4;
+    }
+
+    .tab-btn.builder-tab.active {
+      background: linear-gradient(135deg, #db2777, #6366f1);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    main {
+      max-width: 1360px;
+      width: 100%;
+      margin: 20px auto;
+      padding: 0 20px 44px;
+      flex: 1;
+    }
+
+    .panel { display: none; animation: fadeIn 0.22s ease; }
+    .panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #fff;
+      padding: 13px 18px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+
+    .toolbar-guide {
+      font-size: 14px;
+      font-weight: 700;
+      color: #334155;
+      line-height: 1.45;
+    }
+
+    .toolbar-sub-en {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .pill-toggle {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+
+    .pill-toggle.off { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+    .pill-toggle.active-mode { background: #eef2ff; color: var(--primary-dark); border-color: var(--primary); }
+
+    /* 1. Flashcards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 16px;
+    }
+
+    .flashcard {
+      background: #fff;
+      border-radius: 20px;
+      border: 2px solid var(--border);
+      padding: 18px 14px 22px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 190px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .flashcard:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary);
+      box-shadow: 0 12px 24px rgba(99, 102, 241, 0.14);
+    }
+
+    .card-top-row { display: flex; justify-content: space-between; align-items: center; }
+    .card-num { font-size: 12px; font-weight: 700; color: var(--muted); background: #f1f5f9; padding: 2px 8px; border-radius: 999px; }
+
+    .audio-mini-btn {
+      border: none;
+      background: #eef2ff;
+      color: var(--primary-dark);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .audio-mini-btn:hover { background: var(--primary); color: #fff; transform: scale(1.08); }
+    .fc-pinyin { font-size: 19px; font-weight: 700; color: var(--primary-dark); margin-top: 8px; min-height: 26px; }
+    .fc-hanzi { font-family: var(--kaiti); font-size: 52px; font-weight: 700; color: #0f172a; line-height: 1.22; margin: 6px 0; }
+    .fc-en { font-size: 14px; color: var(--muted); font-weight: 600; min-height: 20px; }
+    .hide-pinyin .fc-pinyin { visibility: hidden; }
+    .hide-en .fc-en { visibility: hidden; }
+
+    /* =========================================================
+       FULL-SCREEN LEGO MODAL (ENLARGED & CONTAINED)
+       ========================================================= */
+    .lego-modal-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #ffffff;
+      z-index: 1000;
+      display: none;
+      overflow: hidden;
+    }
+
+    .lego-modal-overlay.open { display: flex; flex-direction: column; }
+
+    .lego-modal-box {
+      width: 100vw;
+      height: 100vh;
+      background: #ffffff;
+      padding: 12px 28px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #f1f5f9;
+      padding-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .modal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #eef2ff;
+      color: var(--primary-dark);
+      padding: 5px 15px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .modal-close-btn {
+      border: none;
+      background: #f1f5f9;
+      color: #334155;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-size: 19px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .modal-close-btn:hover { background: #fee2e2; color: #dc2626; }
+
+    .modal-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 52%, #fdf2f8 100%);
+      border-radius: 18px;
+      padding: 12px 22px;
+      border: 1.5px solid #e0e7ff;
+      flex-shrink: 0;
+    }
+
+    .hero-word-block { display: flex; align-items: center; gap: 18px; }
+    .hero-hanzi { font-family: var(--kaiti); font-size: clamp(46px, 4.5vw, 64px); font-weight: 700; color: #0f172a; line-height: 1.06; }
+    .hero-pinyin { font-size: clamp(20px, 2vw, 25px); font-weight: 700; color: var(--primary-dark); }
+    .hero-en { font-size: clamp(15px, 1.4vw, 18px); color: #475569; margin-top: 2px; font-weight: 600; }
+
+    .hero-tip-card {
+      flex: 1;
+      min-width: 280px;
+      background: #fffbeb;
+      border: 1.5px solid #fde68a;
+      border-radius: 14px;
+      padding: 10px 16px;
+      color: #78350f;
+      font-size: clamp(14px, 1.25vw, 16px);
+      line-height: 1.45;
+    }
+
+    .hero-tip-en {
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px dashed #fcd34d;
+      color: #92400e;
+      font-size: clamp(12.5px, 1.1vw, 14px);
+      font-weight: 500;
+    }
+
+    /* Enlarged Contained LEGO Stage */
+    .lego-stage-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: stretch;
+    }
+
+    .lego-stage-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .lego-chars-container {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .lego-char-box {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 22px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .lego-assembly-row {
+      width: 100%;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(10px, 1.4vw, 22px);
+    }
+
+    .lego-brick-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 1;
+      min-width: 0;
+      animation: brickDrop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    @keyframes brickDrop {
+      0% { opacity: 0; transform: translateY(-24px) scale(0.86); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .lego-brick {
+      position: relative;
+      min-width: clamp(108px, 10.2vw, 158px);
+      padding: clamp(15px, 2vh, 22px) clamp(14px, 1.6vw, 24px) clamp(13px, 1.8vh, 20px);
+      border-radius: 15px;
+      color: #fff;
+      font-family: var(--kaiti);
+      font-size: clamp(32px, 3.4vw, 48px);
+      font-weight: 700;
+      text-align: center;
+      box-shadow: 0 7px 0 rgba(0, 0, 0, 0.2), 0 12px 20px rgba(0, 0, 0, 0.13);
+      margin-top: 11px;
+      user-select: none;
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .lego-brick-py {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: clamp(15px, 1.35vw, 20px);
+      font-weight: 700;
+      opacity: 0.96;
+    }
+
+    .lego-brick::before, .lego-brick::after {
+      content: "";
+      position: absolute;
+      top: -10px;
+      width: clamp(23px, 2.3vw, 32px);
+      height: 10px;
+      border-radius: 5px 5px 0 0;
+      background: inherit;
+      filter: brightness(1.08);
+      box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.45);
+    }
+
+    .lego-brick::before { left: 16%; }
+    .lego-brick::after { right: 16%; }
+
+    .lego-chars-container.single-char .lego-brick {
+      min-width: clamp(140px, 14.5vw, 206px);
+      font-size: clamp(40px, 4.4vw, 62px);
+      padding: clamp(20px, 2.8vh, 30px) clamp(22px, 2.4vw, 34px);
+    }
+
+    .lego-chars-container.single-char .lego-brick-py {
+      font-size: clamp(18px, 1.7vw, 25px);
+    }
+
+    .lego-chars-container.single-char .lego-result-tile {
+      width: clamp(122px, 12.5vw, 172px);
+      height: clamp(122px, 12.5vw, 172px);
+      font-size: clamp(68px, 7vw, 104px);
+    }
+
+    .brick-red { background: linear-gradient(180deg, #ef4444, #dc2626); }
+    .brick-blue { background: linear-gradient(180deg, #3b82f6, #2563eb); }
+    .brick-yellow { background: linear-gradient(180deg, #f59e0b, #d97706); }
+    .brick-green { background: linear-gradient(180deg, #10b981, #059669); }
+    .brick-purple { background: linear-gradient(180deg, #8b5cf6, #7c3aed); }
+    .brick-orange { background: linear-gradient(180deg, #f97316, #ea580c); }
+
+    .brick-meaning {
+      font-size: clamp(13px, 1.15vw, 15.5px);
+      font-weight: 700;
+      color: #475569;
+      background: #fff;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .lego-operator {
+      font-size: clamp(26px, 2.5vw, 36px);
+      font-weight: 800;
+      color: #94a3b8;
+      flex-shrink: 0;
+    }
+
+    .lego-result-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+      animation: resultPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      animation-delay: 0.25s;
+    }
+
+    @keyframes resultPop {
+      0% { opacity: 0; transform: scale(0.7); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .lego-result-tile {
+      width: clamp(94px, 8.8vw, 130px);
+      height: clamp(94px, 8.8vw, 130px);
+      border-radius: 22px;
+      background: #fff;
+      border: 3.5px solid var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--kaiti);
+      font-size: clamp(54px, 5vw, 76px);
+      font-weight: 700;
+      color: #0f172a;
+      box-shadow: 0 10px 22px rgba(99, 102, 241, 0.22);
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+
+    .lego-result-tile:hover { transform: scale(1.06); }
+
+    .modal-collocation-bar {
+      background: #f0fdf4;
+      border: 1.5px solid #bbf7d0;
+      border-radius: 16px;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .colloc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .colloc-chip {
+      background: #fff;
+      border: 1.5px solid #86efac;
+      color: #166534;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .colloc-chip:hover { background: #16a34a; color: #fff; }
+
+    .modal-footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-top: 8px;
+      border-top: 2px solid #f1f5f9;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* 2. Text Study */
+    .text-study-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 960px) { .text-study-grid { grid-template-columns: 1fr; } }
+
+    .text-card {
+      background: #fff;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .text-line-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .text-line-item {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 13px 16px;
+      background: #f8fafc;
+      transition: all 0.2s;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .text-line-item.speaking { border-color: var(--primary); background: #eef2ff; box-shadow: 0 4px 14px rgba(99, 102, 241, 0.15); }
+    .speaker-pill { background: #e0e7ff; color: #3730a3; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; margin-top: 4px; }
+    .speaker-pill.alt { background: #fce7f3; color: #9d174d; }
+    .line-body { flex: 1; }
+    .line-pinyin { font-size: 14px; color: var(--primary-dark); font-weight: 600; margin-bottom: 3px; }
+    .line-hanzi { font-family: var(--kaiti); font-size: 24px; line-height: 1.45; color: #0f172a; font-weight: 600; }
+
+    .vocab-highlight {
+      color: #4f46e5;
+      background: #eef2ff;
+      border-bottom: 2px dashed #6366f1;
+      padding: 0 3px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .vocab-highlight:hover { background: #6366f1; color: #fff; }
+    .line-en { font-size: 13.5px; color: #64748b; margin-top: 4px; }
+    .hide-text-py .line-pinyin { display: none; }
+    .hide-text-en .line-en { display: none; }
+
+    .comp-q-list { display: flex; flex-direction: column; gap: 12px; }
+    .comp-q-card { border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 14px 16px; background: #f8fafc; }
+    .comp-q-title { font-size: 16px; font-weight: 700; color: #1e293b; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .comp-q-py { font-size: 13px; color: #64748b; margin-top: 2px; }
+    .comp-q-en { font-size: 13px; color: #475569; margin-top: 2px; font-style: italic; }
+
+    .comp-ans-box {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #ecfdf5;
+      border: 1.5px solid #6ee7b7;
+      color: #065f46;
+      font-size: 15px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .comp-ans-box.revealed { display: block; animation: fadeIn 0.2s ease; }
+
+    /* SVG Connection Line Animations */
+    .connect-arena { position: relative; margin-top: 14px; }
+
+    .connect-svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+      overflow: visible;
+    }
+
+    .link-matched-glow {
+      fill: none;
+      stroke: rgba(16, 185, 129, 0.25);
+      stroke-width: 9;
+      stroke-linecap: round;
+      stroke-dasharray: 900;
+      stroke-dashoffset: 900;
+      animation: drawConnectorLine 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .link-matched-path {
+      fill: none;
+      stroke: #10b981;
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      stroke-dasharray: 900;
+      stroke-dashoffset: 900;
+      animation: drawConnectorLine 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .link-flow-dots {
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-dasharray: 6 18;
+      opacity: 0;
+      animation: fadeInDots 0.2s ease 0.45s forwards, flowDash 1.1s linear 0.45s infinite;
+    }
+
+    .link-draft-path {
+      fill: none;
+      stroke: #6366f1;
+      stroke-width: 3;
+      stroke-dasharray: 8 6;
+      animation: flowDash 0.7s linear infinite;
+    }
+
+    @keyframes drawConnectorLine { to { stroke-dashoffset: 0; } }
+    @keyframes fadeInDots { to { opacity: 0.9; } }
+    @keyframes flowDash { to { stroke-dashoffset: -24; } }
+
+    /* 3. Character Games (Dual LEGO Bricks on Left) */
+    .game-grid-2 { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 20px; }
+    @media (max-width: 960px) { .game-grid-2 { grid-template-columns: 1fr; } }
+
+    .game-box {
+      background: #fff;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+    }
+
+    .game-box h3 { font-size: 17px; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; }
+    .match-columns { position: relative; z-index: 2; display: grid; grid-template-columns: 1.45fr 0.55fr; gap: 40px; align-items: center; }
+    .match-col { display: flex; flex-direction: column; gap: 14px; }
+
+    .lego-pair-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 14px 8px;
+      border-radius: 16px;
+      border: 2px solid transparent;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .lego-pair-btn:hover:not(.matched) {
+      background: #eef2ff;
+      border-color: #c7d2fe;
+      transform: translateY(-2px);
+    }
+
+    .lego-pair-btn.selected {
+      background: #eef2ff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+    }
+
+    .lego-pair-btn.matched {
+      background: #ecfdf5;
+      border-color: var(--success);
+      cursor: default;
+    }
+
+    .mini-brick {
+      position: relative;
+      min-width: 96px;
+      padding: 10px 12px 8px;
+      border-radius: 11px;
+      color: #fff;
+      font-family: var(--kaiti);
+      font-size: 24px;
+      font-weight: 700;
+      text-align: center;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.2), 0 8px 14px rgba(0, 0, 0, 0.1);
+      margin-top: 7px;
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+
+    .mini-brick-py {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0.96;
+    }
+
+    .mini-brick::before,
+    .mini-brick::after {
+      content: "";
+      position: absolute;
+      top: -7px;
+      width: 18px;
+      height: 7px;
+      border-radius: 4px 4px 0 0;
+      background: inherit;
+      filter: brightness(1.1);
+      box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.45);
+    }
+
+    .mini-brick::before { left: 16%; }
+    .mini-brick::after { right: 16%; }
+
+    .lego-pair-btn.matched .mini-brick {
+      background: linear-gradient(180deg, #10b981, #059669) !important;
+    }
+
+    .mini-plus { font-size: 20px; font-weight: 800; color: #94a3b8; }
+
+    .match-target {
+      border: 2.5px dashed #94a3b8;
+      background: #fff;
+      border-radius: 16px;
+      padding: 10px 14px;
+      font-family: var(--kaiti);
+      font-size: 30px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.16s;
+      min-height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .match-target:hover:not(.matched) { border-color: var(--secondary); background: #fdf2f8; }
+    .match-target.selected { border-color: var(--secondary); background: #fce7f3; }
+    .match-target.matched { border-style: solid; border-color: var(--success); background: #d1fae5; color: #065f46; cursor: default; }
+
+    .spot-card { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 14px; margin-top: 12px; }
+    .spot-choices { display: flex; gap: 12px; margin-top: 10px; }
+
+    .spot-btn {
+      flex: 1;
+      font-family: var(--kaiti);
+      font-size: 38px;
+      font-weight: 700;
+      padding: 12px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+
+    .spot-btn:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .spot-btn.correct { background: #dcfce7; border-color: #16a34a; color: #15803d; }
+    .spot-btn.wrong { background: #fee2e2; border-color: #dc2626; color: #b91c1c; }
+
+    .compound-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .compound-card {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .compound-head { display: flex; align-items: center; justify-content: space-between; }
+
+    .compound-char {
+      font-family: var(--kaiti);
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: #eef2ff;
+      padding: 2px 12px;
+      border-radius: 10px;
+    }
+
+    .compound-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .compound-chip {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .compound-chip:hover { border-color: var(--primary); background: #eef2ff; }
+
+    /* 4. Standalone Chinese-English Matching Module */
+    .enzh-match-card {
+      position: relative;
+      background: #fff;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      padding: 24px 28px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .enzh-grid {
+      position: relative;
+      z-index: 2;
+      max-width: 760px;
+      margin: 4px auto;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 120px;
+      align-items: center;
+    }
+
+    @media (max-width: 760px) {
+      .enzh-grid {
+        max-width: 100%;
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+    }
+
+    .enzh-col { display: flex; flex-direction: column; gap: 11px; }
+
+    .enzh-mean-tile {
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #1e293b;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 52px;
+      transition: all 0.16s;
+    }
+
+    .enzh-mean-tile:hover:not(.matched) { border-color: var(--primary); background: #eef2ff; }
+    .enzh-mean-tile.selected { border-color: var(--primary); background: #e0e7ff; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2); }
+    .enzh-mean-tile.matched { border-color: var(--success); background: #ecfdf5; color: #065f46; cursor: default; }
+
+    .enzh-zh-tile {
+      border: 2px dashed #94a3b8;
+      background: #fff;
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-family: var(--kaiti);
+      font-size: 28px;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      transition: all 0.16s;
+    }
+
+    .enzh-zh-tile:hover:not(.matched) { border-color: var(--secondary); background: #fdf2f8; }
+    .enzh-zh-tile.selected { border-color: var(--secondary); background: #fce7f3; }
+    .enzh-zh-tile.matched { border-style: solid; border-color: var(--success); background: #d1fae5; color: #065f46; cursor: default; }
+
+    /* =========================================================
+       5. GRAMMAR & WORD ORDER (LARGE ONLINE CLASSROOM FOCUS VIEW)
+       ========================================================= */
+    .grammar-banner {
+      background: linear-gradient(135deg, #eef2ff, #fdf2f8);
+      border: 1.5px solid #c7d2fe;
+      border-radius: 18px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+
+    .formula-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .formula-pill { background: #fff; border: 1.5px solid #a5b4fc; color: #3730a3; padding: 7px 14px; border-radius: 12px; font-size: 14.5px; font-weight: 700; }
+
+    .stage-switcher { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+
+    .stage-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .stage-btn.active { background: #312e81; color: #fff; border-color: #312e81; }
+
+    .grammar-card {
+      background: #fff;
+      border-radius: 22px;
+      border: 1.5px solid var(--border);
+      padding: 26px 28px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    .q-nav-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .q-pill { border: 1.5px solid #cbd5e1; background: #f8fafc; padding: 7px 15px; border-radius: 999px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .q-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .q-pill.solved { background: #dcfce7; border-color: #16a34a; color: #15803d; }
+
+    .grammar-meaning-cue {
+      margin-top: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #4f46e5;
+      background: #eef2ff;
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 10px;
+    }
+
+    .grammar-feedback-box {
+      margin-top: 14px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-size: 15.5px;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .grammar-feedback-box.ok { display: block; background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #065f46; }
+    .grammar-feedback-box.warn { display: block; background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; }
+
+    .answer-slot {
+      min-height: 64px;
+      background: #f8fafc;
+      border: 2px dashed #94a3b8;
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .word-bank { display: flex; flex-wrap: wrap; gap: 12px; min-height: 54px; margin-bottom: 18px; }
+
+    .word-tile {
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 3px 0 #cbd5e1;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 21px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .word-tile:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .word-tile.in-slot { background: #eef2ff; border-color: var(--primary); box-shadow: 0 3px 0 #a5b4fc; color: var(--primary-dark); }
+
+    /* Stage 2: Large Single-Question Focus View */
+    .bank-box {
+      background: #f8fafc;
+      border: 2px dashed #94a3b8;
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .bank-word-pill {
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .bank-word-pill:hover { border-color: var(--primary); }
+    .bank-word-pill.selected { background: var(--primary); color: #fff; border-color: var(--primary); transform: scale(1.05); }
+
+    .focus-stage-box {
+      background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+      border: 2px solid #e0e7ff;
+      border-radius: 20px;
+      padding: 26px 28px;
+      margin-bottom: 18px;
+    }
+
+    .focus-sentence-big {
+      font-family: var(--kaiti);
+      font-size: clamp(26px, 2.6vw, 34px);
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.6;
+    }
+
+    .fill-blank-btn {
+      display: inline-block;
+      min-width: 124px;
+      padding: 2px 16px;
+      border-bottom: 3px solid var(--primary);
+      background: #fff;
+      color: var(--primary-dark);
+      font-family: var(--kaiti);
+      font-size: clamp(26px, 2.6vw, 34px);
+      font-weight: 700;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+      text-align: center;
+      margin: 0 6px;
+      box-shadow: 0 2px 6px rgba(99, 102, 241, 0.12);
+    }
+
+    .fill-blank-btn.correct { background: #dcfce7; border-bottom-color: #16a34a; color: #15803d; }
+
+    /* Stage 3: Large Single-Question Pattern Transformation */
+    .transform-rule-badge {
+      display: inline-block;
+      background: #fce7f3;
+      color: #be185d;
+      border: 1.5px solid #f9a8d4;
+      padding: 7px 16px;
+      border-radius: 12px;
+      font-size: clamp(16px, 1.4vw, 19px);
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .transform-live-input {
+      width: 100%;
+      margin-top: 16px;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: clamp(20px, 1.8vw, 24px);
+      font-family: var(--kaiti);
+      font-weight: 700;
+      color: #0f172a;
+      background: #fff;
+      outline: none;
+    }
+
+    .transform-live-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15); }
+
+    .transform-answer-banner {
+      display: none;
+      margin-top: 16px;
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: #ecfdf5;
+      border: 2px solid #6ee7b7;
+      color: #065f46;
+      font-family: var(--kaiti);
+      font-size: clamp(25px, 2.4vw, 32px);
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .transform-answer-banner.revealed { display: block; animation: fadeIn 0.2s ease; }
+
+    /* 6. Chat */
+    .chat-layout { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 20px; }
+    @media (max-width: 900px) { .chat-layout { grid-template-columns: 1fr; } }
+
+    .phone-frame {
+      background: #efeae2;
+      border-radius: 24px;
+      border: 4px solid #1e293b;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
+    }
+
+    .phone-header {
+      background: #075e54;
+      color: #fff;
+      padding: 13px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .chat-messages { padding: 16px; display: flex; flex-direction: column; gap: 12px; max-height: 460px; overflow-y: auto; }
+    .chat-row { display: flex; flex-direction: column; max-width: 82%; }
+    .chat-row.A { align-self: flex-start; }
+    .chat-row.B { align-self: flex-end; }
+    .chat-sender { font-size: 12px; color: #475569; margin-bottom: 3px; font-weight: 600; }
+    .chat-row.B .chat-sender { text-align: right; }
+
+    .chat-bubble {
+      padding: 11px 15px;
+      border-radius: 16px;
+      font-size: 17px;
+      line-height: 1.48;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+    }
+
+    .chat-row.A .chat-bubble { background: #fff; border-top-left-radius: 4px; }
+    .chat-row.B .chat-bubble { background: #dcf8c6; border-top-right-radius: 4px; }
+    .chat-bubble.masked { background: #cbd5e1 !important; color: transparent !important; user-select: none; }
+
+    .chat-bubble.masked::after {
+      content: "🙈 Tap to reveal & listen / 点击揭晓并朗读";
+      color: #334155;
+      font-size: 12.5px;
+      font-weight: 700;
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 8px;
+    }
+
+    .chat-bubble.active-speaking { outline: 3px solid #f59e0b; }
+    .chat-trans { font-size: 12.5px; color: #64748b; margin-top: 4px; padding: 0 4px; }
+    .chat-row.B .chat-trans { text-align: right; }
+
+    .exit-card { background: #fff; border-radius: 20px; border: 1.5px solid var(--border); padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .kw-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .kw-chip { background: #fef3c7; border: 1.5px solid #f59e0b; color: #92400e; padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; cursor: pointer; }
+
+    /* Builder */
+    .builder-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 20px; }
+    @media (max-width: 900px) { .builder-grid { grid-template-columns: 1fr; } }
+    .builder-card { background: #fff; border-radius: 20px; border: 1.5px solid var(--border); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+
+    .dropzone {
+      border: 2.5px dashed #a5b4fc;
+      background: #eef2ff;
+      border-radius: 16px;
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .dropzone:hover, .dropzone.dragover { background: #e0e7ff; border-color: var(--primary-dark); }
+    .form-label { font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 5px; display: block; }
+    .form-input, .form-select, .form-textarea { width: 100%; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 10px 12px; font-size: 14px; font-family: inherit; outline: none; }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--primary); }
+    .form-textarea { min-height: 220px; resize: vertical; line-height: 1.5; }
+
+    .primary-btn {
+      border: none;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .primary-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(79, 70, 229, 0.25); }
+    .primary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .secondary-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .secondary-btn:hover { background: #f1f5f9; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #1e293b;
+      color: #fff;
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+      z-index: 2000;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">🧱</div>
+        <div>
+          <h1 id="headerLessonTitle">第4课：去草原还是去海边 · Grassland or Seaside?</h1>
+          <p id="headerStudentTag">13岁女生 · Online Chinese Class</p>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <button class="top-btn btn-preset active" id="presetBtn4" onclick="loadPresetLesson('lesson4')">📚 L4 草原·海边</button>
+        <button class="top-btn btn-preset" id="presetBtn5" onclick="loadPresetLesson('lesson5')">⛺ L5 周末·露营</button>
+
+        <button class="top-btn btn-script-toggle" id="scriptToggleBtn" onclick="toggleScriptMode()" title="Switch Simplified / Traditional Chinese">🈶 繁简：简体 (Simp)</button>
+
+        <select class="lang-select" id="targetLangSelect" onchange="changeTargetLang(this.value)" title="Select student's native language">
+          <option value="en">🌐 English (EN)</option>
+          <option value="fr">🌐 Français (FR)</option>
+          <option value="vi">🌐 Tiếng Việt (VI)</option>
+          <option value="es">🌐 Español (ES)</option>
+          <option value="ja">🌐 日本語 (JA)</option>
+          <option value="ko">🌐 한국어 (KO)</option>
+        </select>
+
+        <div class="speed-control" title="Adjust Mandarin listening speed / 调节语速">
+          <span>🐢</span>
+          <input type="range" id="rateSlider" min="0.5" max="1.0" step="0.05" value="0.65" oninput="updateRateLabel()" />
+          <span id="rateLabel">0.65x</span>
+        </div>
+
+        <button class="top-btn btn-export" onclick="exportStandaloneHTML()">💾 Export HTML / 导出课件</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="nav-wrap">
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-tab="flashcards" onclick="switchTab('flashcards')">1. 生词闪卡 · Vocab</button>
+      <button class="tab-btn" data-tab="textstudy" onclick="switchTab('textstudy')">2. 课文学习 · Dialogue</button>
+      <button class="tab-btn" data-tab="chargames" onclick="switchTab('chargames')">3. 汉字记字 · Characters</button>
+      <button class="tab-btn" data-tab="enzhmatch" onclick="switchTab('enzhmatch')">4. 中英匹配 · Match</button>
+      <button class="tab-btn" data-tab="grammar" onclick="switchTab('grammar')">5. 语序与语法 · Word Order</button>
+      <button class="tab-btn" data-tab="chat" onclick="switchTab('chat')">6. 闺蜜聊天 · Role-Play</button>
+      <button class="tab-btn builder-tab" data-tab="builder" onclick="switchTab('builder')">✨ 备课导入 · Import Lesson</button>
+    </nav>
+  </div>
+
+  <main>
+    <!-- 1. FLASHCARDS -->
+    <section id="panel-flashcards" class="panel active">
+      <div class="section-toolbar">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="pill-toggle" id="togglePinyinBtn" onclick="toggleCardDisplay('pinyin')">👁️ 拼音 Pinyin</button>
+          <button class="pill-toggle" id="toggleEnBtn" onclick="toggleCardDisplay('trans')">👁️ 译文 Meaning</button>
+          <button class="pill-toggle" id="aiTranslateBtn" onclick="translateLessonWithAI()">🌐 AI Translate / 翻译本课</button>
+        </div>
+      </div>
+      <div id="cardsGrid" class="cards-grid"></div>
+    </section>
+
+    <!-- 2. TEXT STUDY -->
+    <section id="panel-textstudy" class="panel">
+      <div class="section-toolbar">
+        <div class="toolbar-guide">
+          📖 课文逐句精读：点击句子慢速跟读，点击紫色生词直接看乐高拆字
+          <span class="toolbar-sub-en">Tap any line to listen & shadow; tap purple highlighted words to open their LEGO breakdown.</span>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="pill-toggle" id="toggleTextPyBtn" onclick="toggleTextDisplay('py')">👁️ 拼音 Pinyin</button>
+          <button class="pill-toggle" id="toggleTextEnBtn" onclick="toggleTextDisplay('trans')">👁️ 翻译 Translation</button>
+          <button class="primary-btn" id="playFullTextBtn" onclick="playFullLessonText()">▶ 朗读全文 Play All</button>
+        </div>
+      </div>
+
+      <div class="text-study-grid">
+        <div class="text-card">
+          <h3 style="font-size: 17px; margin-bottom: 12px; color: #312e81;">🗣️ 课文原对话 · Lesson Dialogue</h3>
+          <div id="lessonTextList" class="text-line-list"></div>
+        </div>
+
+        <div class="text-card">
+          <h3 style="font-size: 17px; margin-bottom: 6px; color: #065f46;">❓ 课后理解问答 · Comprehension Q&A</h3>
+          <p style="font-size: 13px; color: #64748b; margin-bottom: 14px;">Answer together in class, then tap "揭晓答案 / Reveal Answer" to check.</p>
+          <div id="lessonQuestionsList" class="comp-q-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CHARACTER GAMES -->
+    <section id="panel-chargames" class="panel">
+      <div class="game-grid-2">
+        <div class="game-box">
+          <h3>
+            <span>🧱 乐高积木拆字配对 · LEGO Radicals</span>
+            <button class="pill-toggle" onclick="resetMatchGame()">🔄 洗牌 Shuffle</button>
+          </h3>
+          <p style="font-size: 13px; color: #64748b;">Tap a LEGO brick pair on the left, then tap its matching Chinese character on the right.</p>
+          <div id="matchArena" class="connect-arena">
+            <svg id="matchSvgLayer" class="connect-svg-layer"></svg>
+            <div class="match-columns">
+              <div id="matchCluesCol" class="match-col"></div>
+              <div id="matchTargetsCol" class="match-col"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="game-box">
+          <h3>
+            <span>👀 火眼金睛·形近字语境选字 · Spot the Character</span>
+            <span id="spotScoreBadge" style="font-size: 13px; color: var(--primary-dark);">Tap right word</span>
+          </h3>
+          <p style="font-size: 13px; color: #64748b;">Choose the right character in context so you never confuse similar strokes.</p>
+          <div id="spotGamesList"></div>
+        </div>
+      </div>
+
+      <div class="game-box" style="margin-top: 20px;">
+        <h3>
+          <span>🌱 以字带词·单字组词拓展 · Word Formation (Tap to Listen)</span>
+          <span style="font-size: 13px; color: #64748b;">记忆一个单字最好的方式是记住它的高频词组</span>
+        </h3>
+        <div id="wordCompoundsList" class="compound-grid"></div>
+      </div>
+    </section>
+
+    <!-- 4. STANDALONE CHINESE-ENGLISH MATCHING MODULE -->
+    <section id="panel-enzhmatch" class="panel">
+      <div class="section-toolbar">
+        <div class="toolbar-guide">
+          🔤 中英词义匹配题：先点左侧释义，再点右侧中文词（连线动画自动飞入）
+          <span class="toolbar-sub-en">Match each meaning on the left with the Chinese word on the right; tapping Chinese plays audio.</span>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <span id="enzhProgressBadge" style="font-size: 13px; font-weight: 700; color: var(--primary-dark);">Matched 0 / 0</span>
+          <button class="pill-toggle" onclick="resetEnZhMatch()">🔄 洗牌 Shuffle</button>
+        </div>
+      </div>
+
+      <div id="enzhArena" class="enzh-match-card">
+        <svg id="enzhSvgLayer" class="connect-svg-layer"></svg>
+        <div class="enzh-grid">
+          <div id="enzhMeanCol" class="enzh-col"></div>
+          <div id="enzhZhCol" class="enzh-col"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. WORD ORDER & GRAMMAR 3-STAGE TRAINING (LARGE FOCUS MODE) -->
+    <section id="panel-grammar" class="panel">
+      <div class="grammar-banner">
+        <div style="font-size: 15px; font-weight: 700; color: #312e81;" id="grammarTitle">🎯 核心语序与句式公式</div>
+        <div id="grammarFormulas" class="formula-pills"></div>
+      </div>
+
+      <div class="stage-switcher">
+        <button class="stage-btn active" id="stageBtn1" onclick="switchGrammarStage(1)">第一阶：连词成句（词块排语序）</button>
+        <button class="stage-btn" id="stageBtn2" onclick="switchGrammarStage(2)">第二阶：选词填空（一屏一题大字版）</button>
+        <button class="stage-btn" id="stageBtn3" onclick="switchGrammarStage(3)">第三阶：句式改写（一屏一题大字版）</button>
+      </div>
+
+      <!-- Stage 1 -->
+      <div id="grammarStage1" class="grammar-card">
+        <div id="grammarQuestionPills" class="q-nav-pills"></div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <span id="grammarPromptTag" style="background: #fce7f3; color: #be185d; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;"></span>
+          <button class="pill-toggle" onclick="toggleGrammarHint()">💡 语序提示 Word Order Hint</button>
+        </div>
+
+        <h3 id="grammarPromptText" style="font-size: 21px; margin-top: 10px; color: #0f172a;"></h3>
+        <div id="grammarMeaningCue" class="grammar-meaning-cue"></div>
+        <div id="grammarHintBox" style="display: none; margin-top: 8px; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 8px 12px; border-radius: 10px; font-size: 14px;"></div>
+
+        <div id="grammarAnswerSlot" class="answer-slot"></div>
+        <div id="grammarWordBank" class="word-bank"></div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="primary-btn" onclick="checkGrammarAnswer()">✅ 检查语序并朗读 Check & Speak</button>
+          <button class="secondary-btn" onclick="resetCurrentGrammar()">↩️ 重排 Reset</button>
+          <button class="secondary-btn" onclick="nextGrammarQuestion()">➡️ 下一题 Next</button>
+        </div>
+
+        <div id="grammarFeedbackBox" class="grammar-feedback-box"></div>
+      </div>
+
+      <!-- Stage 2: Single-Question Large Focus Mode -->
+      <div id="grammarStage2" class="grammar-card" style="display: none;">
+        <div id="fillNavPills" class="q-nav-pills"></div>
+
+        <div style="font-size: 15px; font-weight: 700; color: #334155; margin-bottom: 10px;">
+          📌 先点选下方词库中的一个词，再点句子里的横线填入：
+        </div>
+        <div id="wordBankFillPills" class="bank-box"></div>
+
+        <div id="wordBankFillFocusBox" class="focus-stage-box"></div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+          <button class="secondary-btn" onclick="navFillQuestion(-1)">⬅️ 上一题 Prev</button>
+          <button class="primary-btn" onclick="navFillQuestion(1)">下一题 Next ➡️</button>
+        </div>
+      </div>
+
+      <!-- Stage 3: Single-Question Large Focus Mode -->
+      <div id="grammarStage3" class="grammar-card" style="display: none;">
+        <div id="transformNavPills" class="q-nav-pills"></div>
+
+        <div id="transformFocusBox" class="focus-stage-box"></div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+          <button class="primary-btn" style="font-size: 16px; padding: 12px 22px;" onclick="revealCurrentTransform()">👁️ 揭晓改写句并朗读 Reveal & Speak</button>
+          <button class="secondary-btn" onclick="navTransformQuestion(-1)">⬅️ 上一题 Prev</button>
+          <button class="secondary-btn" onclick="navTransformQuestion(1)">下一题 Next ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. CHAT -->
+    <section id="panel-chat" class="panel">
+      <div class="section-toolbar">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="pill-toggle active-mode" id="maskNoneBtn" onclick="setChatMask('none')">👁️ 全部显示 Show All</button>
+          <button class="pill-toggle" id="maskABtn" onclick="setChatMask('A')">🙈 遮住 A Hide A</button>
+          <button class="pill-toggle" id="maskBBtn" onclick="setChatMask('B')">🙈 遮住 B Hide B</button>
+        </div>
+        <button class="primary-btn" onclick="playAllChat()">▶ 连续播放 Play Dialogue</button>
+      </div>
+
+      <div class="chat-layout">
+        <div class="phone-frame">
+          <div class="phone-header">
+            <span id="chatSceneHeader">💬 实战聊天 Role-Play Chat</span>
+            <span style="font-size: 12px; opacity: 0.88;">Tap bubble to listen</span>
+          </div>
+          <div id="chatMessagesBox" class="chat-messages"></div>
+        </div>
+
+        <div class="exit-card">
+          <h3 style="font-size: 17px; color: #be185d;">🏁 下课前 1 分钟通关 · Exit Ticket</h3>
+          <p id="exitGuideText" style="font-size: 13.5px; color: #475569; line-height: 1.5;"></p>
+          <div id="exitKeywordsBox" class="kw-chips"></div>
+          <textarea id="exitTicketInput" class="form-textarea" style="min-height: 100px;" placeholder="Type or note student's sentence here, e.g.: 这个假期我一点儿也不想在家写作业，去露营是个好主意！"></textarea>
+          <button class="primary-btn" onclick="submitExitTicket()">🎉 朗读并打卡 Speak & Check In</button>
+          <div id="exitTicketWall" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BUILDER -->
+    <section id="panel-builder" class="panel">
+      <div class="builder-grid">
+        <div class="builder-card">
+          <h3 style="font-size: 18px; color: #312e81;">📂 1. 上传文件或设置参数 · Upload & Settings</h3>
+
+          <div id="fileDropzone" class="dropzone" onclick="document.getElementById('fileInput').click()">
+            <div style="font-size: 32px; margin-bottom: 6px;">📄</div>
+            <div style="font-weight: 700; font-size: 15px; color: #3730a3;">Click or drag & drop a lesson file here</div>
+            <div style="font-size: 12.5px; color: #64748b; margin-top: 4px;">Supports .pdf / .docx (Word) / .txt / .md (parsed locally in browser)</div>
+            <input type="file" id="fileInput" accept=".pdf,.docx,.txt,.md" style="display: none;" onchange="handleFileSelect(event)" />
+          </div>
+
+          <div>
+            <label class="form-label">🎯 学生画像与聊天风格 · Student Persona</label>
+            <select id="studentPersonaSelect" class="form-select">
+              <option value="13岁女生 · 青春日常聊天风（贴近校园、周末、穿搭、追剧、旅行，拒绝幼稚说教）">13岁女生 · 青春日常聊天风 (13yo Girl Casual Chat)</option>
+              <option value="8-11岁少儿 · 趣味卡通冒险风（简单明快、多用具体画面比喻）">8-11岁少儿 · 趣味卡通冒险风 (Kids Fun Adventure)</option>
+              <option value="成人学习者 · 实用社交与旅行职场风（自然地道口语）">成人学习者 · 实用社交与旅行风 (Adult Social & Travel)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="form-label">🔑 Gemini API Key（保存在本地浏览器，导出课件时自动清除）</label>
+            <input type="password" id="geminiApiKeyInput" class="form-input" placeholder="Enter AIzaSy... Gemini API Key" onchange="saveApiKey()" />
+          </div>
+
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="secondary-btn" onclick="loadPresetLesson('lesson4')">Load L4 草原·海边</button>
+            <button class="secondary-btn" onclick="loadPresetLesson('lesson5')">Load L5 周末·露营</button>
+          </div>
+        </div>
+
+        <div class="builder-card">
+          <h3 style="font-size: 18px; color: #be185d;">✍️ 2. 课文、生词与语法内容 · Lesson Text</h3>
+          <textarea id="rawSourceTextarea" class="form-textarea" placeholder="Extracted text from your file will appear here, or paste dialogue, vocabulary, and grammar notes directly..."></textarea>
+
+          <button class="primary-btn" id="generateLessonBtn" style="padding: 13px 20px; font-size: 15px;" onclick="generateLessonWithAI()">
+            🚀 一键生成六模块互动课堂 · Generate Classroom
+          </button>
+          <p id="builderStatusText" style="font-size: 13px; color: #64748b;">
+            Tip: After generating, click "💾 Export HTML" in the top bar to save a standalone offline lesson file.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FULL-SCREEN LEGO MODAL -->
+  <div id="legoModalOverlay" class="lego-modal-overlay">
+    <div class="lego-modal-box">
+      <div class="modal-header">
+        <div class="modal-badge">
+          <span>🧱</span>
+          <span id="modalCounterText">生词卡片 1 / 10 · LEGO Character Lab</span>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <button class="top-btn" style="background: #e0f2fe; color: #0369a1; padding: 8px 14px; font-size: 13px;" id="modalScriptBtn" onclick="toggleScriptMode()">🈶 简体</button>
+          <button class="top-btn" style="background: #fef3c7; color: #92400e; padding: 8px 16px; font-size: 14px;" onclick="replayLegoAnimation()">🧱 重新拼装 Rebuild</button>
+          <button class="modal-close-btn" onclick="closeLegoModal()" title="Close (Esc)">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-hero">
+        <div class="hero-word-block">
+          <div id="modalHanzi" class="hero-hanzi">假期</div>
+          <div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <span id="modalPinyin" class="hero-pinyin">jià qī</span>
+              <button class="primary-btn" style="padding: 6px 14px; font-size: 14px; border-radius: 999px;" onclick="speakModalWord()">🔊 慢速朗读 Slow Audio</button>
+            </div>
+            <div id="modalEn" class="hero-en">vacation; holiday</div>
+          </div>
+        </div>
+
+        <div class="hero-tip-card">
+          <div style="font-weight: 700; margin-bottom: 3px;">💡 画面记忆口诀 · Memory Rhyme:</div>
+          <div id="modalTipZh"></div>
+          <div id="modalTipEn" class="hero-tip-en"></div>
+        </div>
+      </div>
+
+      <div class="lego-stage-wrap">
+        <div class="lego-stage-title">
+          <span>🧱 乐高模块拼接拆解（点击右端大字可单字发音 · Tap character tile to hear pronunciation）：</span>
+        </div>
+        <div id="legoCharsContainer" class="lego-chars-container"></div>
+      </div>
+
+      <div class="modal-collocation-bar">
+        <span style="font-size: 14.5px; font-weight: 700; color: #166534;">🔗 高频搭配与例句 · Collocations & Examples (tap to listen):</span>
+        <div id="modalCollocations" class="colloc-chips"></div>
+      </div>
+
+      <div class="modal-footer-nav">
+        <button class="secondary-btn" id="modalPrevBtn" onclick="navigateModal(-1)">⬅️ 上一张 Prev</button>
+        <button class="secondary-btn" onclick="closeLegoModal()">返回卡片 Back to Cards</button>
+        <button class="primary-btn" id="modalNextBtn" onclick="navigateModal(1)">下一张 Next ➡️</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    const SIMP_TO_TRAD = {
+      "假":"假","期":"期","去":"去","草":"草","原":"原","还":"還","是":"是","海":"海","边":"邊",
+      "周":"週","末":"末","放":"放","松":"鬆","露":"露","营":"營","与":"與","看":"看","电":"電",
+      "影":"影","主":"主","意":"意","骑":"騎","马":"馬","羊":"羊","月":"月","亮":"亮","一":"一",
+      "定":"定","想":"想","帐":"帳","篷":"篷","零":"靈","食":"食","星":"星","舒":"舒","服":"服",
+      "决":"決","这":"這","个":"個","咱":"咱","们":"們","哪":"哪","儿":"兒","玩":"玩","吧":"吧",
+      "好":"好","啊":"啊","你":"你","就":"就","喜":"喜","欢":"歡","找":"找","住":"住","几":"幾",
+      "天":"天","怎":"怎","么":"麼","样":"樣","现":"現","在":"在","有":"有","点":"點","冷":"冷",
+      "那":"那","也":"也","不":"不","我":"我","久":"久","没":"沒","了":"了","对":"對","上":"上",
+      "吃":"吃","肉":"肉","很":"很","意":"意","思":"思","为":"為","什":"什","么":"麼","觉":"覺",
+      "得":"得","他":"他","可":"可","以":"以","做":"做","固":"固","定":"定","格":"格","式":"式",
+      "表":"表","示":"示","完":"完","全":"全","否":"否","例":"例","如":"如","她":"她","件":"件",
+      "衣":"衣","服":"服","都":"都","买":"買","中":"中","国":"國","过":"過","时":"時","候":"候",
+      "面":"面","量":"量","词":"詞","还":"還","用":"用","东":"東","西":"西","对":"對","打":"打",
+      "球":"球","兴":"興","趣":"趣","当":"當","谓":"謂","语":"語","形":"形","容":"容","通":"通",
+      "常":"常","着":"著","急":"急","完":"完","成":"成","句":"句","子":"子","贵":"貴","吧":"吧",
+      "认":"認","识":"識","星":"星","期":"期","太":"太","忙":"忙","书":"書","题":"題","昨":"昨",
+      "晚":"晚","睡":"睡","困":"困","闺":"閨","蜜":"密","聊":"聊","天":"天","明":"明","说":"說",
+      "许":"許","变":"變","卦":"卦","舒":"舒","适":"適","郊":"郊","外":"外","搭":"搭","晚":"晚",
+      "风":"風","紧":"緊","张":"張","待":"待","家":"家","里":"裏","片":"片","终":"終","于":"於",
+      "啦":"啦","棒":"棒","词":"詞","块":"塊","拼":"拼","句":"句","拆":"拆","解":"解","游":"遊",
+      "戏":"戲","语":"語","法":"法","闯":"闖","关":"關","课":"課","文":"文","学":"學","习":"習",
+      "生":"生","闪":"閃","卡":"卡","导":"導","入":"入","翻":"翻","译":"譯","繁":"繁","简":"簡",
+      "体":"體","转":"轉","换":"換","国":"國","语":"語","言":"言","音":"音","心":"心","奇":"奇",
+      "鸟":"鳥","半":"半","每":"每","木":"木","公":"公","景":"景","生":"生","舍":"舍","予":"予",
+      "冰":"冰","夬":"夬","日":"日","吉":"吉","方":"方","雨":"雨","路":"路","巾":"巾","长":"長",
+      "竹":"竹","逢":"逢","令":"令","人":"人","良":"良","宀":"宀","疋":"疋","相":"相","氵":"氵",
+      "艹":"艹","厂":"漢","白":"白","小":"小","王":"王","丶":"丶","但":"但"
+    };
+
+    const TRAD_TO_SIMP = {};
+    Object.keys(SIMP_TO_TRAD).forEach(k => {
+      const v = SIMP_TO_TRAD[k];
+      if (!TRAD_TO_SIMP[v]) TRAD_TO_SIMP[v] = k;
+    });
+
+    let scriptMode = "simp";
+    let targetLang = "en";
+
+    const EXTRA_LANG_PACKS = {
+      fr: {
+        vocab: {
+          "假期": "vacances ; congé", "海": "mer ; océan", "草原": "prairie ; steppe",
+          "主意": "idée ; projet", "骑": "monter ; faire du vélo/cheval", "马": "cheval",
+          "羊": "mouton ; chèvre", "月亮": "lune", "一定": "certainement ; sûrement",
+          "想": "vouloir ; penser ; manquer", "周末": "week-end", "放松": "se détendre",
+          "露营": "camping", "帐篷": "tente", "电影": "film ; cinéma",
+          "零食": "collations ; snacks", "星星": "étoiles", "舒服": "confortable", "决定": "décider"
+        },
+        lines: {
+          "这个假期咱们去哪儿玩玩吧。": "Où irons-nous nous amuser pendant ces vacances ?",
+          "好啊，你想去哪儿，咱们就去哪儿。": "D'accord ! Où que tu veuilles aller, on y va.",
+          "你喜欢海，找个海边住几天，怎么样？": "Tu aimes la mer — et si on restait quelques jours au bord de la mer ?",
+          "现在去海边有点儿冷。": "Aller à la mer en ce moment est un peu froid.",
+          "那去草原吧？草原一点儿也不冷。": "Alors allons dans la steppe ? Il n'y fait pas froid du tout.",
+          "这个主意好！我好久没骑马了。": "Bonne idée ! Ça fait longtemps que je n'ai pas fait de cheval.",
+          "对，在草原上骑马、吃羊肉、看月亮，一定很有意思。": "Oui, faire du cheval, manger du mouton et regarder la lune dans la steppe sera sûrement très amusant.",
+          "这个周末我们怎么放松一下？": "Comment allons-nous nous détendre ce week-end ?",
+          "去电影院看电影怎么样？": "Et si on allait au cinéma voir un film ?",
+          "这周天气这么好，我一点儿也不想待在室内。": "Il fait si beau cette semaine ; je n'ai pas du tout envie de rester à l'intérieur.",
+          "那我们去郊外露营吧！搭帐篷、吃零食、看星星。": "Alors allons camper à la campagne ! Monter la tente, manger des snacks et regarder les étoiles.",
+          "太舒服了！我一次露营也没去过，就这么决定了！": "Tellement agréable ! Je n'ai jamais fait de camping ne serait-ce qu'une fois — c'est décidé !"
+        },
+        grammarPrompts: {
+          "一点儿也不贵": "Cette veste n'est pas chère du tout, achète-la !",
+          "一个人也不认识": "Nous avons déménagé le mois dernier et ne connaissons personne.",
+          "一点儿时间也没有": "Je suis trop occupé cette semaine, je n'ai pas du tout de temps.",
+          "一点儿书也不想看": "Trop de devoirs ce week-end, je n'ai pas envie de lire du tout !",
+          "一次马也没骑过": "Je n'ai jamais fait de cheval ne serait-ce qu'une fois ; j'essaierai pendant les vacances !",
+          "一点儿也不想下水": "Il fait trop froid à la mer maintenant, je n'ai pas envie d'aller dans l'eau.",
+          "一点儿也不紧张": "Les examens sont finis, je ne suis pas stressé du tout !",
+          "一次露营也没去过": "Je ne suis jamais allé camper ne serait-ce qu'une fois ; essayons ce week-end !",
+          "一点儿也不想待在家里": "Il fait si beau que je n'ai pas du tout envie de rester à la maison.",
+          "一片也没有了": "Les chips étaient délicieuses, il n'en reste plus une seule !"
+        },
+        exitGuide: "Essaie de faire 1 ou 2 phrases de chat avec les mots-clés ci-dessous avant la fin du cours :"
+      },
+      vi: {
+        vocab: {
+          "假期": "kỳ nghỉ", "海": "biển", "草原": "thảo nguyên", "主意": "ý kiến ; kế hoạch",
+          "骑": "cưỡi ; đi (xe/ngựa)", "马": "con ngựa", "羊": "con cừu ; con dê",
+          "月亮": "mặt trăng", "一定": "chắc chắn ; nhất định", "想": "muốn ; nghĩ ; nhớ",
+          "周末": "cuối tuần", "放松": "thư giãn", "露营": "cắm trại", "帐篷": "lều trại",
+          "电影": "phim", "零食": "đồ ăn vặt", "星星": "ngôi sao", "舒服": "thoải mái", "决定": "quyết định"
+        },
+        lines: {
+          "这个假期咱们去哪儿玩玩吧。": "Kỳ nghỉ này chúng mình đi đâu chơi nhé?",
+          "好啊，你想去哪儿，咱们就去哪儿。": "Ừ, cậu muốn đi đâu thì chúng mình đi đó.",
+          "你喜欢海，找个海边住几天，怎么样？": "Cậu thích biển, tìm chỗ gần biển ở vài ngày thế nào?",
+          "现在去海边有点儿冷。": "Bây giờ ra biển hơi lạnh.",
+          "那去草原吧？草原一点儿也不冷。": "Vậy đi thảo nguyên nhé? Thảo nguyên chẳng lạnh chút nào.",
+          "这个主意好！我好久没骑马了。": "Ý hay đấy! Mình lâu lắm chưa cưỡi ngựa rồi.",
+          "对，在草原上骑马、吃羊肉、看月亮，一定很有意思。": "Đúng vậy, cưỡi ngựa, ăn thịt cừu và ngắm trăng trên thảo nguyên chắc chắn rất thú vị.",
+          "这个周末我们怎么放松一下？": "Cuối tuần này chúng mình thư giãn kiểu gì nhỉ?",
+          "去电影院看电影怎么样？": "Ra rạp xem phim thì sao?",
+          "这周天气这么好，我一点儿也不想待在室内。": "Tuần này trời đẹp thế, mình chẳng muốn ở trong nhà chút nào.",
+          "那我们去郊外露营吧！搭帐篷、吃零食、看星星。": "Vậy đi cắm trại ngoại ô nhé! Dựng lều, ăn vặt, ngắm sao.",
+          "太舒服了！我一次露营也没去过，就这么决定了！": "Thoải mái quá! Mình chưa đi cắm trại lần nào cả, quyết định vậy nhé!"
+        },
+        grammarPrompts: {
+          "一点儿也不贵": "Áo này chẳng đắt chút nào, cậu mua đi!",
+          "一个人也不认识": "Tháng trước tụi mình chuyển nhà nên chẳng quen ai cả.",
+          "一点儿时间也没有": "Tuần này mình bận quá, chẳng có chút thời gian nào.",
+          "一点儿书也不想看": "Cuối tuần nhiều bài tập quá, mình chẳng muốn đọc sách chút nào!",
+          "一次马也没骑过": "Mình chưa cưỡi ngựa lần nào cả, kỳ nghỉ này nhất định phải thử!",
+          "一点儿也不想下水": "Giờ ra biển lạnh lắm, mình chẳng muốn xuống nước chút nào.",
+          "一点儿也不紧张": "Thi xong rồi, mình chẳng lo lắng chút nào!",
+          "一次露营也没去过": "Mình chưa đi cắm trại lần nào cả, cuối tuần này thử nhé!",
+          "一点儿也不想待在家里": "Trời đẹp thế này, mình chẳng muốn ở nhà chút nào.",
+          "一片也没有了": "Khoai tây chiên lúc nãy ngon lắm, giờ chẳng còn miếng nào!"
+        },
+        exitGuide: "Hãy thử đặt 1–2 câu trò chuyện bằng các từ khóa bên dưới trước khi kết thúc giờ học:"
+      },
+      es: {
+        vocab: {
+          "假期": "vacaciones", "海": "mar", "草原": "pradera ; estepa", "主意": "idea ; plan",
+          "骑": "montar (a caballo / en bici)", "马": "caballo", "羊": "oveja ; cabra",
+          "月亮": "luna", "一定": "seguramente ; sin duda", "想": "querer ; pensar ; extrañar",
+          "周末": "fin de semana", "放松": "relajarse", "露营": "acampar", "帐篷": "tienda de campaña",
+          "电影": "película", "零食": "aperitivos ; snacks", "星星": "estrellas", "舒服": "cómodo", "决定": "decidir"
+        },
+        lines: {
+          "这个假期咱们去哪儿玩玩吧。": "¿A dónde vamos a divertirnos estas vacaciones?",
+          "好啊，你想去哪儿，咱们就去哪儿。": "¡Vale! A donde tú quieras ir, ahí vamos.",
+          "你喜欢海，找个海边住几天，怎么样？": "Te gusta el mar; ¿qué tal quedarnos unos días junto al mar?",
+          "现在去海边有点儿冷。": "Ir a la playa ahora hace un poco de frío.",
+          "那去草原吧？草原一点儿也不冷。": "¿Entonces vamos a la pradera? En la pradera no hace nada de frío.",
+          "这个主意好！我好久没骑马了。": "¡Buena idea! Hace mucho que no monto a caballo.",
+          "对，在草原上骑马、吃羊肉、看月亮，一定很有意思。": "Sí, montar a caballo, comer cordero y ver la luna en la pradera será muy divertido.",
+          "这个周末我们怎么放松一下？": "¿Cómo nos relajamos este fin de semana?",
+          "去电影院看电影怎么样？": "¿Qué tal ir al cine a ver una película?",
+          "这周天气这么好，我一点儿也不想待在室内。": "Hace tan buen tiempo esta semana que no quiero quedarme adentro para nada.",
+          "那我们去郊外露营吧！搭帐篷、吃零食、看星星。": "¡Vamos a acampar a las afueras! Armar la tienda, comer snacks y ver las estrellas.",
+          "太舒服了！我一次露营也没去过，就这么决定了！": "¡Qué cómodo! Nunca he ido de camping ni una vez, ¡así queda decidido!"
+        },
+        grammarPrompts: {
+          "一点儿也不贵": "¡Esta prenda no es nada cara, cómprala!",
+          "一个人也不认识": "Nos mudamos el mes pasado y no conocemos a nadie.",
+          "一点儿时间也没有": "Estoy muy ocupado esta semana, no tengo nada de tiempo.",
+          "一点儿书也不想看": "¡Demasiada tarea este fin de semana, no tengo ganas de leer nada!",
+          "一次马也没骑过": "¡Nunca he montado a caballo ni una vez; lo intentaré estas vacaciones!",
+          "一点儿也不想下水": "Hace mucho frío en el mar ahora, no quiero meterme al agua para nada.",
+          "一点儿也不紧张": "¡Terminaron los exámenes, no estoy nada nervioso!",
+          "一次露营也没去过": "¡Nunca he ido de camping ni una vez; probemos este fin de semana!",
+          "一点儿也不想待在家里": "Hace tan buen tiempo que no quiero quedarme en casa para nada.",
+          "一片也没有了": "¡Las papas estaban buenísimas, ya no queda ni una!"
+        },
+        exitGuide: "Intenta crear 1–2 oraciones de chat usando las palabras clave de abajo antes de terminar:"
+      },
+      ja: {
+        vocab: {
+          "假期": "休み ; 休暇", "海": "海", "草原": "草原", "主意": "アイデア ; 考え",
+          "骑": "乗る（馬・自転車）", "马": "馬", "羊": "羊", "月亮": "月",
+          "一定": "きっと ; 間違いなく", "想": "〜したい ; 思う ; 恋しい", "周末": "週末",
+          "放松": "リラックスする", "露营": "キャンプ", "帐篷": "テント", "电影": "映画",
+          "零食": "お菓子 ; スナック", "星星": "星", "舒服": "心地よい", "决定": "決める"
+        },
+        lines: {
+          "这个假期咱们去哪儿玩玩吧。": "今度の休み、どこへ遊びに行こうか？",
+          "好啊，你想去哪儿，咱们就去哪儿。": "いいね！君が行きたいところへ一緒に行こう。",
+          "你喜欢海，找个海边住几天，怎么样？": "海が好きだよね。海辺に数日泊まるのはどう？",
+          "现在去海边有点儿冷。": "今、海辺に行くのはちょっと寒いね。",
+          "那去草原吧？草原一点儿也不冷。": "じゃあ草原にしようか？草原は全然寒くないよ。",
+          "这个主意好！我好久没骑马了。": "そのアイデアいいね！長いこと馬に乗ってないな。",
+          "对，在草原上骑马、吃羊肉、看月亮，一定很有意思。": "うん、草原で馬に乗って、羊肉を食べて、月を見るのはきっとすごく面白いよ。",
+          "这个周末我们怎么放松一下？": "今週末はどうやってリラックスしようか？",
+          "去电影院看电影怎么样？": "映画館へ映画を見に行くのはどう？",
+          "这周天气这么好，我一点儿也不想待在室内。": "今週は天気がすごくいいから、室内には全然いたくないな。",
+          "那我们去郊外露营吧！搭帐篷、吃零食、看星星。": "じゃあ郊外へキャンプに行こう！テントを張って、お菓子を食べて、星を見よう。",
+          "太舒服了！我一次露营也没去过，就这么决定了！": "最高に心地いい！キャンプは一度も行ったことがないから、それで決まり！"
+        },
+        grammarPrompts: {
+          "一点儿也不贵": "この服は全然高くないよ、買いなよ！",
+          "一个人也不认识": "先月引っ越したばかりで、誰も知り合いがいません。",
+          "一点儿时间也没有": "今週は忙しすぎて、時間が全然ありません。",
+          "一点儿书也不想看": "週末の宿題が多すぎて、本は全然読みたくない！",
+          "一次马也没骑过": "馬には一度も乗ったことがないから、今度の休みに挑戦したい！",
+          "一点儿也不想下水": "今海辺は寒すぎるから、水には全然入りたくない。",
+          "一点儿也不紧张": "テストが終わって、全然緊張していないよ！",
+          "一次露营也没去过": "キャンプは一度も行ったことがないから、今週末やってみよう！",
+          "一点儿也不想待在家里": "天気がすごくいいから、家には全然いたくない。",
+          "一片也没有了": "さっきのポテチすごくおいしくて、もう一枚も残っていない！"
+        },
+        exitGuide: "授業が終わる前に、下のキーワードを使ってチャット文を1〜2文作ってみよう："
+      },
+      ko: {
+        vocab: {
+          "假期": "방학 ; 휴가", "海": "바다", "草原": "초원", "主意": "아이디어 ; 생각",
+          "骑": "타다(말·자전거)", "马": "말", "羊": "양", "月亮": "달",
+          "一定": "분명히 ; 꼭", "想": "하고 싶다 ; 생각하다 ; 보고 싶다", "周末": "주말",
+          "放松": "쉬다 ; 긴장을 풀다", "露营": "캠핑", "帐篷": "텐트", "电影": "영화",
+          "零食": "간식", "星星": "별", "舒服": "편안하다", "决定": "결정하다"
+        },
+        lines: {
+          "这个假期咱们去哪儿玩玩吧。": "이번 휴가에 우리 어디 놀러 갈까?",
+          "好啊，你想去哪儿，咱们就去哪儿。": "좋아, 네가 가고 싶은 곳으로 같이 가자.",
+          "你喜欢海，找个海边住几天，怎么样？": "바다 좋아하니까 바닷가에서 며칠 지내는 거 어때?",
+          "现在去海边有点儿冷。": "지금 바닷가에 가는 건 좀 추워.",
+          "那去草原吧？草原一点儿也不冷。": "그럼 초원으로 갈까? 초원은 하나도 안 추워.",
+          "这个主意好！我好久没骑马了。": "좋은 생각이야! 나 말 탄 지 진짜 오래됐어.",
+          "对，在草原上骑马、吃羊肉、看月亮，一定很有意思。": "맞아, 초원에서 말 타고 양고기 먹고 달을 보면 분명히 엄청 재미있을 거야.",
+          "这个周末我们怎么放松一下？": "이번 주말에 어떻게 기분 전환할까?",
+          "去电影院看电影怎么样？": "영화관에 가서 영화 보는 거 어때?",
+          "这周天气这么好，我一点儿也不想待在室内。": "이번 주 날씨가 너무 좋아서 실내에 있기 전혀 싫어.",
+          "那我们去郊外露营吧！搭帐篷、吃零食、看星星。": "그럼 교외로 캠핑 가자! 텐트 치고 간식 먹고 별 보자.",
+          "太舒服了！我一次露营也没去过，就这么决定了！": "너무 좋다! 캠핑은 한 번도 안 가 봤는데, 그렇게 결정하자!"
+        },
+        grammarPrompts: {
+          "一点儿也不贵": "이 옷 하나도 안 비싸니까 사!",
+          "一个人也不认识": "지난달에 이사 와서 아는 사람이 한 명도 없어요.",
+          "一点儿时间也没有": "이번 주에 너무 바빠서 시간이 하나도 없어요.",
+          "一点儿书也不想看": "주말 숙제가 너무 많아서 책은 하나도 읽기 싫어!",
+          "一次马也没骑过": "말을 한 번도 안 타 봤어요, 이번 휴가에 꼭 해 볼래요!",
+          "一点儿也不想下水": "지금 바닷가가 너무 추워서 물에 하나도 들어가기 싫어요.",
+          "一点儿也不紧张": "시험 끝나서 하나도 안 떨려요!",
+          "一次露营也没去过": "캠핑을 한 번도 안 가 봤어요, 이번 주말에 해 봐요!",
+          "一点儿也不想待在家里": "날씨가 너무 좋아서 집에 하나도 있기 싫어요.",
+          "一片也没有了": "아까 먹은 감자칩이 진짜 맛있었는데 이제 한 조각도 없어요!"
+        },
+        exitGuide: "수업이 끝나기 전에 아래 키워드를 넣어서 채팅 문장 1~2개를 만들어 보세요:"
+      }
+    };
+
+    const MATCH_BRICK_COLORS = ["brick-blue", "brick-green", "brick-orange", "brick-purple", "brick-yellow", "brick-red"];
+
+    function convertScript(str) {
+      if (!str) return "";
+      const map = scriptMode === "trad" ? SIMP_TO_TRAD : TRAD_TO_SIMP;
+      return Array.from(String(str)).map(ch => map[ch] || ch).join("");
+    }
+
+    function toggleScriptMode() {
+      scriptMode = scriptMode === "simp" ? "trad" : "simp";
+      updateScriptButtons();
+      renderAllModules();
+      if (document.getElementById("legoModalOverlay").classList.contains("open")) {
+        renderLegoModalContent();
+      }
+      showToast(scriptMode === "trad" ? "🈶 Traditional Chinese / 繁体中文" : "🈶 Simplified Chinese / 简体中文");
+    }
+
+    function updateScriptButtons() {
+      const btn = document.getElementById("scriptToggleBtn");
+      const mBtn = document.getElementById("modalScriptBtn");
+      const label = scriptMode === "trad" ? "🈶 繁简：繁体 (Trad)" : "🈶 繁简：简体 (Simp)";
+      if (btn) {
+        btn.textContent = label;
+        btn.classList.toggle("trad", scriptMode === "trad");
+      }
+      if (mBtn) {
+        mBtn.textContent = scriptMode === "trad" ? "🈶 繁体" : "🈶 简体";
+      }
+    }
+
+    function getVocabTranslation(item) {
+      if (targetLang === "en") return item.en || "";
+      if (item.translations && item.translations[targetLang]) return item.translations[targetLang];
+      const pack = EXTRA_LANG_PACKS[targetLang];
+      if (pack && pack.vocab && pack.vocab[item.word]) return pack.vocab[item.word];
+      return item.en || "";
+    }
+
+    function getLineTranslation(line) {
+      if (targetLang === "en") return line.en || "";
+      if (line.translations && line.translations[targetLang]) return line.translations[targetLang];
+      const pack = EXTRA_LANG_PACKS[targetLang];
+      if (pack && pack.lines && pack.lines[line.hanzi]) return pack.lines[line.hanzi];
+      return line.en || "";
+    }
+
+    function getGrammarMeaning(q) {
+      if (targetLang === "en") return q.meaning || "";
+      if (q.translations && q.translations[targetLang]) return q.translations[targetLang];
+      const pack = EXTRA_LANG_PACKS[targetLang];
+      if (pack && pack.grammarPrompts && pack.grammarPrompts[q.answer]) return pack.grammarPrompts[q.answer];
+      return q.meaning || "";
+    }
+
+    function getExitGuideText() {
+      const pack = EXTRA_LANG_PACKS[targetLang];
+      if (pack && pack.exitGuide) return pack.exitGuide;
+      return "Try making 1–2 chat sentences using the keywords below before class ends:";
+    }
+
+    function changeTargetLang(lang) {
+      targetLang = lang;
+      renderAllModules();
+      if (document.getElementById("legoModalOverlay").classList.contains("open")) {
+        renderLegoModalContent();
+      }
+      const names = { en: "English", fr: "Français", vi: "Tiếng Việt", es: "Español", ja: "日本語", ko: "한국어" };
+      showToast(`🌐 Language: ${names[lang] || lang}`);
+    }
+
+    const PRESET_LESSONS = {
+      lesson4: {
+        lessonTitle: "第4课：去草原还是去海边 · Grassland or Seaside?",
+        targetStudentProfile: "13岁女生 · Online Chinese Class",
+        vocab: [
+          {
+            word: "假期", pinyin: "jià qī", en: "vacation; holiday",
+            tipZh: "左边“假” = 亻(rén) + 叚(jiǎ)，人借来的自由时间；右边“期” = 其(qí) + 月(yuè)，按月份算的好日子。",
+            tipEn: "Left '假' = person (亻 rén) + borrow (叚 jiǎ), borrowed free time; Right '期' = date (其 qí) + moon/month (月 yuè), happy days on the calendar!",
+            collocations: ["寒假 / 暑假", "假期计划", "这个假期咱们去哪儿玩？"],
+            chars: [
+              { char: "假", bricks: [{ part: "亻", py: "rén", label: "person (单人旁)", color: "brick-blue" }, { part: "叚", py: "jiǎ", label: "borrow (借来)", color: "brick-yellow" }] },
+              { char: "期", bricks: [{ part: "其", py: "qí", label: "date (日期)", color: "brick-green" }, { part: "月", py: "yuè", label: "moon/month (时间)", color: "brick-orange" }] }
+            ]
+          },
+          {
+            word: "海", pinyin: "hǎi", en: "sea; ocean",
+            tipZh: "“海” = 氵(shuǐ) + 每(měi)，每一滴水汇在一起，就是一望无际的大海！",
+            tipEn: "'海' = water (氵 shuǐ) + every (每 měi) — every drop of water gathers together to form the vast sea!",
+            collocations: ["大海", "去海边", "现在去海边有点儿冷"],
+            chars: [{ char: "海", bricks: [{ part: "氵", py: "shuǐ", label: "water (三点水)", color: "brick-blue" }, { part: "每", py: "měi", label: "every (每一滴)", color: "brick-green" }] }]
+          },
+          {
+            word: "草原", pinyin: "cǎo yuán", en: "grassland; prairie",
+            tipZh: "“草” = 艹(cǎo) + 早(zǎo)，早晨长出的青草；“原” = 厂(hàn) + 白(bái) + 小(xiǎo)，开阔平展的原野。",
+            tipEn: "'草' = grass radical (艹 cǎo) + morning (早 zǎo), fresh morning grass; '原' = cliff (厂 hàn) + white (白 bái) + small (小 xiǎo), a wide open plain!",
+            collocations: ["大草原", "去草原", "在草原上骑马"],
+            chars: [
+              { char: "草", bricks: [{ part: "艹", py: "cǎo", label: "grass (草字头)", color: "brick-green" }, { part: "早", py: "zǎo", label: "morning (早晨)", color: "brick-yellow" }] },
+              { char: "原", bricks: [{ part: "厂", py: "hàn", label: "cliff (山崖)", color: "brick-orange" }, { part: "白+小", py: "bái·xiǎo", label: "spring/plain (泉水原野)", color: "brick-blue" }] }
+            ]
+          },
+          {
+            word: "主意", pinyin: "zhǔ yì", en: "idea; plan",
+            tipZh: "“主” = 丶(diǎn) + 王(wáng)，像点亮灯泡的领袖；“意” = 音(yīn) + 心(xīn)，心里冒出的声音和点子。",
+            tipEn: "'主' = dot (丶 diǎn) + king (王 wáng), a leader with a bright idea; '意' = sound (音 yīn) + heart (心 xīn), a voice/thought rising from the heart!",
+            collocations: ["好主意", "这个主意真棒", "我一点儿主意也没有"],
+            chars: [
+              { char: "主", bricks: [{ part: "丶", py: "diǎn", label: "spark (灵感一点)", color: "brick-yellow" }, { part: "王", py: "wáng", label: "king (拿主意的人)", color: "brick-red" }] },
+              { char: "意", bricks: [{ part: "音", py: "yīn", label: "sound (声音)", color: "brick-purple" }, { part: "心", py: "xīn", label: "heart (心底想法)", color: "brick-blue" }] }
+            ]
+          },
+          {
+            word: "骑", pinyin: "qí", en: "to ride (a horse / bike)",
+            tipZh: "“骑” = 马(mǎ) + 奇(qí)，跨上马背去兜风，是一件很奇妙酷炫的事！",
+            tipEn: "'骑' = horse (马 mǎ) + wonderful (奇 qí) — hopping onto a horse's back feels cool and wonderful!",
+            collocations: ["骑马", "骑自行车", "我好久没骑马了"],
+            chars: [{ char: "骑", bricks: [{ part: "马", py: "mǎ", label: "horse (马字旁)", color: "brick-orange" }, { part: "奇", py: "qí", label: "wonderful (奇妙)", color: "brick-purple" }] }]
+          },
+          {
+            word: "马", pinyin: "mǎ", en: "horse",
+            tipZh: "象形字“马”：上面是马头和鬃毛，中间是马身，下面一横像四条奔跑的马腿（注意没有鸟字的点）。",
+            tipEn: "Pictograph '马': top shows the horse's head and mane, middle is the body, and the bottom stroke represents four running legs.",
+            collocations: ["小马", "骑马", "一匹马"],
+            chars: [{ char: "马", bricks: [{ part: "马头鬃", py: "tóu", label: "head & mane", color: "brick-orange" }, { part: "四腿身", py: "shēn", label: "body & 4 legs", color: "brick-red" }] }]
+          },
+          {
+            word: "羊", pinyin: "yáng", en: "sheep; goat",
+            tipZh: "象形字“羊”：顶部两点是弯弯的小羊角，中间三横是羊脸和羊毛，一竖贯穿全身。",
+            tipEn: "Pictograph '羊': two top dots are curved sheep horns, three horizontal strokes are the face and wool, and one vertical stroke forms the body.",
+            collocations: ["小羊", "吃羊肉", "烤羊肉串"],
+            chars: [{ char: "羊", bricks: [{ part: "丷", py: "jiǎo", label: "horns (两只羊角)", color: "brick-yellow" }, { part: "王+丨", py: "shēn", label: "face & body (羊脸身躯)", color: "brick-green" }] }]
+          },
+          {
+            word: "月亮", pinyin: "yuè liang", en: "moon",
+            tipZh: "“月”像弯弯的月牙；“亮” = 亠(tóu) + 口(kǒu) + 冖(mì) + 几(jī)，高高挂在夜空发光。",
+            tipEn: "'月' looks like a crescent moon; '亮' = high roof (亠 tóu) + bright window (口 kǒu) + cover (冖 mì) + base (几 jī), shining high in the night sky!",
+            collocations: ["看月亮", "亮晶晶", "晚上在草原上看月亮"],
+            chars: [
+              { char: "月", bricks: [{ part: "月牙", py: "yuè", label: "crescent (弯月)", color: "brick-yellow" }] },
+              { char: "亮", bricks: [{ part: "亠+口", py: "gāo", label: "high tower (高处)", color: "brick-blue" }, { part: "冖+几", py: "guāng", label: "shining light (发光)", color: "brick-purple" }] }
+            ]
+          },
+          {
+            word: "一定", pinyin: "yī dìng", en: "certainly; definitely",
+            tipZh: "“一” + “定” [宀(mián) + 疋(shū)]，在屋檐下把事情钉牢决定下来，就是“一定”！",
+            tipEn: "'一' (one) + '定' [roof (宀 mián) + settle (疋 shū)] — nailing a decision down firmly under one roof means 'certainly'!",
+            collocations: ["一定去", "一定很有意思", "咱们一定说定了"],
+            chars: [{ char: "定", bricks: [{ part: "宀", py: "mián", label: "roof (宝盖头)", color: "brick-blue" }, { part: "疋", py: "shū", label: "settle (钉牢确定)", color: "brick-green" }] }]
+          },
+          {
+            word: "想", pinyin: "xiǎng", en: "to want; to think; to miss",
+            tipZh: "“想” = 相(xiāng) + 心(xīn)，心里浮现出画面和期待，就是“想念、想要”。",
+            tipEn: "'想' = image/appearance (相 xiāng) + heart (心 xīn) — picturing something in your heart means 'to want / think / miss'!",
+            collocations: ["想去哪儿", "一点儿也不想", "我想去草原骑马"],
+            chars: [{ char: "想", bricks: [{ part: "相", py: "xiāng", label: "image (画面)", color: "brick-purple" }, { part: "心", py: "xīn", label: "heart (心底)", color: "brick-red" }] }]
+          }
+        ],
+        lessonText: [
+          { speaker: "杨笑笑", role: "A", pinyin: "Zhège jiàqī zánmen qù nǎr wánrwan ba.", hanzi: "这个假期咱们去哪儿玩玩吧。", en: "Where shall we go to have fun this vacation?" },
+          { speaker: "王一飞", role: "B", pinyin: "Hǎo a, nǐ xiǎng qù nǎr, zánmen jiù qù nǎr.", hanzi: "好啊，你想去哪儿，咱们就去哪儿。", en: "Sounds good! Wherever you want to go, let's go there." },
+          { speaker: "杨笑笑", role: "A", pinyin: "Nǐ xǐhuan hǎi, zhǎo ge hǎibiān zhù jǐ tiān, zěnmeyàng?", hanzi: "你喜欢海，找个海边住几天，怎么样？", en: "You like the sea—how about finding a seaside place to stay for a few days?" },
+          { speaker: "王一飞", role: "B", pinyin: "Xiànzài qù hǎibiān yǒudiǎnr lěng.", hanzi: "现在去海边有点儿冷。", en: "Going to the seaside right now is a bit cold." },
+          { speaker: "杨笑笑", role: "A", pinyin: "Nà qù cǎoyuán ba? Cǎoyuán yīdiǎnr yě bù lěng.", hanzi: "那去草原吧？草原一点儿也不冷。", en: "Then let's go to the grassland? The grassland isn't cold at all." },
+          { speaker: "王一飞", role: "B", pinyin: "Zhège zhǔyi hǎo! Wǒ hǎojiǔ méi qí mǎ le.", hanzi: "这个主意好！我好久没骑马了。", en: "That's a great idea! I haven't ridden a horse in a long time." },
+          { speaker: "杨笑笑", role: "A", pinyin: "Duì, zài cǎoyuán shàng qí mǎ, chī yángròu, kàn yuèliang, yīdìng hěn yǒu yìsi.", hanzi: "对，在草原上骑马、吃羊肉、看月亮，一定很有意思。", en: "Right! Riding horses, eating mutton, and watching the moon on the grassland will certainly be very fun." }
+        ],
+        comprehensionQuestions: [
+          { q: "（1）王一飞为什么不想去海边？", qPy: "Wáng Yīfēi wèishénme bù xiǎng qù hǎibiān?", qEn: "Why doesn't Wang Yifei want to go to the seaside?", ans: "因为现在去海边有点儿冷。" },
+          { q: "（2）王一飞为什么觉得去草原好？", qPy: "Wáng Yīfēi wèishénme juéde qù cǎoyuán hǎo?", qEn: "Why does Wang Yifei think going to the grassland is good?", ans: "因为草原一点儿也不冷，而且他好久没骑马了。" },
+          { q: "（3）他们在草原上可以做什么？", qPy: "Tāmen zài cǎoyuán shàng kěyǐ zuò shénme?", qEn: "What can they do on the grassland?", ans: "他们可以在草原上骑马、吃羊肉、看月亮。" }
+        ],
+        matchPairs: [
+          { id: "m1", parts: [{ part: "氵", py: "shuǐ" }, { part: "每", py: "měi" }], target: "海" },
+          { id: "m2", parts: [{ part: "艹", py: "cǎo" }, { part: "早", py: "zǎo" }], target: "草" },
+          { id: "m3", parts: [{ part: "马", py: "mǎ" }, { part: "奇", py: "qí" }], target: "骑" },
+          { id: "m4", parts: [{ part: "音", py: "yīn" }, { part: "心", py: "xīn" }], target: "意" },
+          { id: "m5", parts: [{ part: "相", py: "xiāng" }, { part: "心", py: "xīn" }], target: "想" },
+          { id: "m6", parts: [{ part: "宀", py: "mián" }, { part: "疋", py: "shū" }], target: "定" }
+        ],
+        spotDiffs: [
+          { prompt: "Which one is 马 (horse, without the eye-dot of 鸟)?", options: ["马", "鸟"], answer: "马" },
+          { prompt: "Which one is 羊 (sheep, with two horns on top)?", options: ["羊", "半"], answer: "羊" },
+          { prompt: "Which one is 海 (sea, with water radical 氵)?", options: ["海", "每"], answer: "海" },
+          { prompt: "Which one is 骑 (to ride, with horse radical 马)?", options: ["骑", "奇"], answer: "骑" }
+        ],
+        wordCompounds: [
+          { char: "海", pinyin: "hǎi", words: ["大海", "海边", "海水", "去海边"] },
+          { char: "草", pinyin: "cǎo", words: ["草原", "青草", "小草", "草地"] },
+          { char: "骑", pinyin: "qí", words: ["骑马", "骑车", "骑自行车", "不会骑"] },
+          { char: "意", pinyin: "yì", words: ["主意", "有意思", "好主意", "同意"] },
+          { char: "定", pinyin: "dìng", words: ["一定", "决定", "说定了", "不一定"] },
+          { char: "想", pinyin: "xiǎng", words: ["想去", "不想", "想念", "想一想"] }
+        ],
+        grammar: {
+          title: "Complete Negation · 完全否定：“一……也/都 + 不/没……” & “一点儿也/都 + 不/没……”",
+          formulas: [
+            "一 + Measure Word + Noun + 也/都 + 不/没 + Verb (none at all)",
+            "一点儿 + 也/都 + 不/没 + Adj / Verb (not ... at all)",
+            "不 = present/habit/willingness · 没 = past experience"
+          ],
+          questions: [
+            { tag: "Textbook 1", prompt: "这件衣服 ________ ，你买吧。", meaning: "This piece of clothing isn't expensive at all—go ahead and buy it!", hint: "程度为 0 语序：一点儿 + 也 + 不 + 贵", tiles: ["一点儿", "也", "不", "贵"], answer: "一点儿也不贵" },
+            { tag: "Textbook 2", prompt: "我们上个月搬家了， ________ 。", meaning: "We moved last month and don't know a single person yet.", hint: "数量为 0 语序：一个 + 人 + 也 + 不 + 认识", tiles: ["一个", "人", "也", "不", "认识"], answer: "一个人也不认识" },
+            { tag: "Textbook 3", prompt: "这个星期我太忙了， ________ 。", meaning: "I'm too busy this week and don't have any free time at all.", hint: "语序：一点儿 + 时间 + 也 + 没有", tiles: ["一点儿", "时间", "也", "没有"], answer: "一点儿时间也没有" },
+            { tag: "Daily Chat 1", prompt: "周末作业太多了，我 ________ ！", meaning: "Too much weekend homework—I don't feel like reading at all!", hint: "语序：一点儿 + 书 + 也不想 + 看", tiles: ["一点儿", "书", "也不想", "看"], answer: "一点儿书也不想看" },
+            { tag: "Daily Chat 2", prompt: "我 ________ 过，这个假期一定要去试试！", meaning: "I've never ridden a horse even once—I must try it this vacation!", hint: "经历为 0 语序：一次 + 马 + 也没 + 骑过", tiles: ["一次", "马", "也没", "骑过"], answer: "一次马也没骑过" },
+            { tag: "Daily Chat 3", prompt: "现在去海边太冷了，我 ________ 。", meaning: "Going to the seaside is too cold right now; I don't want to get in the water at all.", hint: "语序：一点儿 + 也不想 + 下水", tiles: ["一点儿", "也不想", "下水"], answer: "一点儿也不想下水" }
+          ],
+          wordBankFill: {
+            bank: ["一点儿", "主意", "假期", "一定", "海边"],
+            items: [
+              { before: "这个", after: "咱们去哪儿玩玩吧？", answer: "假期" },
+              { before: "你喜欢海，找个", after: "住几天怎么样？", answer: "海边" },
+              { before: "草原", after: "也不冷，特别舒服。", answer: "一点儿" },
+              { before: "在草原上骑马、看月亮，这个", after: "真好！", answer: "主意" },
+              { before: "在草原上吃羊肉、看月亮，", after: "很有意思。", answer: "一定" }
+            ]
+          },
+          transforms: [
+            { base: "这里的衣服我都看了，但是我不想买。", rule: "用「一件……也不……」改写（强调数量为 0）", answer: "我一件衣服也不想买。" },
+            { base: "现在去海边很冷，我不想去。", rule: "用「一点儿也……」改写（强调完全不想）", answer: "现在去海边很冷，我一点儿也不想去。" },
+            { base: "我没有骑过马。", rule: "用「一次……也没……」改写（强调从未有过该经历）", answer: "我一次马也没骑过。" }
+          ]
+        },
+        chat: {
+          sceneTitle: "💬 放假前一天 · Chatting About Holiday Plans",
+          exitKeywords: ["假期", "一点儿也不", "主意"],
+          messages: [
+            { sender: "A", name: "Teacher", text: "明天就是假期了！咱们去哪儿玩吧？" },
+            { sender: "B", name: "Student", text: "好啊，你想去哪儿，咱们就去哪儿！" },
+            { sender: "A", name: "Teacher", text: "你喜欢海，找个海边住几天，怎么样？" },
+            { sender: "B", name: "Student", text: "现在去海边有点儿冷，我一点儿也不想下水。" },
+            { sender: "A", name: "Teacher", text: "那去草原吧？草原一点儿也不冷。" },
+            { sender: "B", name: "Student", text: "这个主意太好了！我一次马也没骑过，好久没出去玩了。" },
+            { sender: "A", name: "Teacher", text: "对，在草原上骑马、吃羊肉、看月亮，一定很有意思！" },
+            { sender: "B", name: "Student", text: "那咱们说定了，一点儿也不许变卦！" }
+          ]
+        }
+      },
+
+      lesson5: {
+        lessonTitle: "第5课：周末去哪儿放松 · Camping or Movie?",
+        targetStudentProfile: "13岁女生 · Online Chinese Class",
+        vocab: [
+          {
+            word: "周末", pinyin: "zhōu mò", en: "weekend",
+            tipZh: "“周” = 冂(jiōng) + 吉(jí)，一周循环一周；“末” = 一(yī) + 木(mù)，树梢顶端表示一周的最后两天。",
+            tipEn: "'周' = border (冂 jiōng) + lucky (吉 jí), a full week cycle; '末' = top line (一 yī) + tree (木 mù), the tip of a tree means the very end of the week!",
+            collocations: ["这个周末", "周末计划", "周末去哪儿放松"],
+            chars: [
+              { char: "周", bricks: [{ part: "冂", py: "jiōng", label: "cycle (一周边框)", color: "brick-blue" }, { part: "吉", py: "jí", label: "good days (好日子)", color: "brick-green" }] },
+              { char: "末", bricks: [{ part: "一", py: "yī", label: "top tip (树梢顶端)", color: "brick-yellow" }, { part: "木", py: "mù", label: "tree (树木)", color: "brick-orange" }] }
+            ]
+          },
+          {
+            word: "放松", pinyin: "fàng sōng", en: "to relax; to unwind",
+            tipZh: "“放” = 方(fāng) + 攵(pū)，打开心扉放飞；“松” = 木(mù) + 公(gōng)，像在松树林里深呼吸一样轻松。",
+            tipEn: "'放' = direction (方 fāng) + action (攵 pū), letting go freely; '松' = tree (木 mù) + public/open (公 gōng), relaxing like breathing in a pine forest!",
+            collocations: ["放松一下", "很放松", "周末在家放松"],
+            chars: [
+              { char: "放", bricks: [{ part: "方", py: "fāng", label: "open (四面八方)", color: "brick-purple" }, { part: "攵", py: "pū", label: "action (放开手)", color: "brick-blue" }] },
+              { char: "松", bricks: [{ part: "木", py: "mù", label: "pine tree (木字旁)", color: "brick-green" }, { part: "公", py: "gōng", label: "open/easy (轻松)", color: "brick-yellow" }] }
+            ]
+          },
+          {
+            word: "露营", pinyin: "lù yíng", en: "camping",
+            tipZh: "“露” = 雨(yǔ) + 路(lù)，清晨路边草叶上的露水；“营” = 艹(cǎo) + 冖(mì) + 吕(lǚ)，草地上支起帐篷的营地。",
+            tipEn: "'露' = rain (雨 yǔ) + road (路 lù), morning dew along the road; '营' = grass (艹 cǎo) + roof (冖 mì) + twin tents (吕 lǚ), tents pitched on the grass!",
+            collocations: ["去露营", "草地露营", "晚上一起去露营吧"],
+            chars: [
+              { char: "露", bricks: [{ part: "雨", py: "yǔ", label: "rain/dew (雨字头)", color: "brick-blue" }, { part: "路", py: "lù", label: "road (路边露珠)", color: "brick-green" }] },
+              { char: "营", bricks: [{ part: "艹+冖", py: "cǎo·mì", label: "grass & roof (草地帐篷)", color: "brick-orange" }, { part: "吕", py: "lǚ", label: "twin rooms (双人营房)", color: "brick-yellow" }] }
+            ]
+          },
+          {
+            word: "帐篷", pinyin: "zhàng péng", en: "tent",
+            tipZh: "“帐” = 巾(jīn) + 长(cháng)，长长的布幔；“篷” = ⺮(zhú) + 逢(féng)，竹竿撑起的遮风篷布。",
+            tipEn: "'帐' = cloth (巾 jīn) + long (长 cháng), long fabric canopy; '篷' = bamboo (⺮ zhú) + meet (逢 féng), bamboo poles holding up a shelter!",
+            collocations: ["搭帐篷", "小帐篷", "在帐篷里聊天"],
+            chars: [
+              { char: "帐", bricks: [{ part: "巾", py: "jīn", label: "cloth (布幔)", color: "brick-purple" }, { part: "长", py: "cháng", label: "long (长布)", color: "brick-blue" }] },
+              { char: "篷", bricks: [{ part: "⺮", py: "zhú", label: "bamboo (竹字头)", color: "brick-green" }, { part: "逢", py: "féng", label: "canopy (篷顶)", color: "brick-orange" }] }
+            ]
+          },
+          {
+            word: "电影", pinyin: "diàn yǐng", en: "movie; film",
+            tipZh: "“电” = 日(rì) + 乚(yǐn)，闪电般的电流；“影” = 景(jǐng) + 彡(shān)，光线照出的画面影子。",
+            tipEn: "'电' = sun/box (日 rì) + lightning tail (乚 yǐn), electric spark; '影' = scenery (景 jǐng) + light rays (彡 shān), projected images on screen!",
+            collocations: ["看电影", "恐怖电影", "这部电影一点儿也不无聊"],
+            chars: [{ char: "影", bricks: [{ part: "景", py: "jǐng", label: "scenery (风景画面)", color: "brick-yellow" }, { part: "彡", py: "shān", label: "light rays (三撇光线)", color: "brick-purple" }] }]
+          },
+          {
+            word: "零食", pinyin: "líng shí", en: "snacks",
+            tipZh: "“零” = 雨(yǔ) + 令(lìng)，零星小点；“食” = 人(rén) + 良(liáng)，人们爱吃的美味食物。",
+            tipEn: "'零' = rain (雨 yǔ) + small drop (令 lìng), little bite-sized bits; '食' = person (人 rén) + good (良 liáng), tasty food people love!",
+            collocations: ["买零食", "吃零食", "带一大包零食"],
+            chars: [
+              { char: "零", bricks: [{ part: "雨", py: "yǔ", label: "raindrops (小雨点)", color: "brick-blue" }, { part: "令", py: "lìng", label: "bits (零星小块)", color: "brick-yellow" }] },
+              { char: "食", bricks: [{ part: "人", py: "rén", label: "person (人字头)", color: "brick-orange" }, { part: "良", py: "liáng", label: "tasty (美味)", color: "brick-red" }] }
+            ]
+          },
+          {
+            word: "星星", pinyin: "xīng xing", en: "stars",
+            tipZh: "“星” = 日(rì) + 生(shēng)，夜空中像小太阳一样亮晶晶生出来的星光。",
+            tipEn: "'星' = sun (日 rì) + born (生 shēng) — tiny suns born in the sparkling night sky!",
+            collocations: ["看星星", "满天星星", "晚上的星星真亮"],
+            chars: [{ char: "星", bricks: [{ part: "日", py: "rì", label: "sun/light (发光体)", color: "brick-yellow" }, { part: "生", py: "shēng", label: "born (夜空生出)", color: "brick-purple" }] }]
+          },
+          {
+            word: "舒服", pinyin: "shū fu", en: "comfortable; cozy",
+            tipZh: "“舒” = 舍(shě) + 予(yǔ)，住进小屋子里被人照顾得舒舒服服；“服” = 月(yuè) + 卩(jié) + 又(yòu)。",
+            tipEn: "'舒' = cottage (舍 shě) + give (予 yǔ), feeling cozy and cared for inside a cottage; '服' = body (月 yuè) + ease (卩+又), total comfort!",
+            collocations: ["很舒服", "一点儿也不舒服", "吹着风真舒服"],
+            chars: [{ char: "舒", bricks: [{ part: "舍", py: "shě", label: "cottage (小屋)", color: "brick-green" }, { part: "予", py: "yǔ", label: "give (给予舒适)", color: "brick-blue" }] }]
+          },
+          {
+            word: "决定", pinyin: "jué dìng", en: "to decide; decision",
+            tipZh: "“决” = 冫(bīng) + 夬(guài)，破冰而出不再犹豫；“定” = 宀(mián) + 疋(shū)，钉牢拍板！",
+            tipEn: "'决' = ice (冫 bīng) + break through (夬 guài), breaking the ice without hesitation; '定' = roof (宀 mián) + settle (疋 shū), locking in the plan!",
+            collocations: ["做决定", "就这么决定了", "我还没决定呢"],
+            chars: [
+              { char: "决", bricks: [{ part: "冫", py: "bīng", label: "ice (两点水)", color: "brick-blue" }, { part: "夬", py: "guài", label: "break open (果断破冰)", color: "brick-orange" }] },
+              { char: "定", bricks: [{ part: "宀", py: "mián", label: "roof (宝盖头)", color: "brick-purple" }, { part: "疋", py: "shū", label: "settle (钉牢确定)", color: "brick-green" }] }
+            ]
+          },
+          {
+            word: "想", pinyin: "xiǎng", en: "to want; to think",
+            tipZh: "“想” = 相(xiāng) + 心(xīn)，心里已经有画面和主意了！",
+            tipEn: "'想' = image (相 xiāng) + heart (心 xīn) — picturing a fun plan right inside your heart!",
+            collocations: ["我想去露营", "一点儿也不想动", "你想看什么电影"],
+            chars: [{ char: "想", bricks: [{ part: "相", py: "xiāng", label: "image (画面)", color: "brick-purple" }, { part: "心", py: "xīn", label: "heart (心底)", color: "brick-red" }] }]
+          }
+        ],
+        lessonText: [
+          { speaker: "林悦", role: "A", pinyin: "Zhège zhōumò wǒmen zěnme fàngsōng yīxià?", hanzi: "这个周末我们怎么放松一下？", en: "How should we relax this weekend?" },
+          { speaker: "苏晴", role: "B", pinyin: "Qù diànyǐngyuàn kàn diànyǐng zěnmeyàng?", hanzi: "去电影院看电影怎么样？", en: "How about going to the cinema to watch a movie?" },
+          { speaker: "林悦", role: "A", pinyin: "Zhè zhōu tiānqì zhème hǎo, wǒ yīdiǎnr yě bù xiǎng dāi zài shìnèi.", hanzi: "这周天气这么好，我一点儿也不想待在室内。", en: "The weather is so nice this week; I don't want to stay indoors at all." },
+          { speaker: "苏晴", role: "B", pinyin: "Nà wǒmen qù jiāowài lùyíng ba! Dā zhàngpeng, chī língshí, kàn xīngxing.", hanzi: "那我们去郊外露营吧！搭帐篷、吃零食、看星星。", en: "Then let's go camping in the suburbs! Pitching a tent, eating snacks, and watching the stars." },
+          { speaker: "林悦", role: "A", pinyin: "Tài shūfu le! Wǒ yī cì lùyíng yě méi qù guo, jiù zhème juédìng le!", hanzi: "太舒服了！我一次露营也没去过，就这么决定了！", en: "So cozy! I've never been camping even once—it's decided!" }
+        ],
+        comprehensionQuestions: [
+          { q: "（1）林悦为什么不想去电影院看电影？", qPy: "Lín Yuè wèishénme bù xiǎng qù diànyǐngyuàn kàn diànyǐng?", qEn: "Why doesn't Lin Yue want to go to the movie theater?", ans: "因为这周天气很好，她一点儿也不想待在室内。" },
+          { q: "（2）她们决定周末去做什么？", qPy: "Tāmen juédìng zhōumò qù zuò shénme?", qEn: "What do they decide to do this weekend?", ans: "她们决定去郊外露营，搭帐篷、吃零食、看星星。" }
+        ],
+        matchPairs: [
+          { id: "m1", parts: [{ part: "雨", py: "yǔ" }, { part: "路", py: "lù" }], target: "露" },
+          { id: "m2", parts: [{ part: "木", py: "mù" }, { part: "公", py: "gōng" }], target: "松" },
+          { id: "m3", parts: [{ part: "景", py: "jǐng" }, { part: "彡", py: "shān" }], target: "影" },
+          { id: "m4", parts: [{ part: "日", py: "rì" }, { part: "生", py: "shēng" }], target: "星" },
+          { id: "m5", parts: [{ part: "舍", py: "shě" }, { part: "予", py: "yǔ" }], target: "舒" },
+          { id: "m6", parts: [{ part: "冫", py: "bīng" }, { part: "夬", py: "guài" }], target: "决" }
+        ],
+        spotDiffs: [
+          { prompt: "Which one is 营 (camp, 艹 over 吕)?", options: ["营", "宫"], answer: "营" },
+          { prompt: "Which one is 影 (film/shadow, with 彡 rays on right)?", options: ["影", "景"], answer: "影" },
+          { prompt: "Which one is 决 (decide, with ice radical 冫)?", options: ["决", "快"], answer: "决" },
+          { prompt: "Which one is 舒 (cozy/relax, with 予 on right)?", options: ["舒", "抒"], answer: "舒" }
+        ],
+        wordCompounds: [
+          { char: "露", pinyin: "lù", words: ["露营", "露水", "去露营", "草地露营"] },
+          { char: "松", pinyin: "sōng", words: ["放松", "轻松", "松树", "很放松"] },
+          { char: "影", pinyin: "yǐng", words: ["电影", "影子", "看电影", "电影院"] },
+          { char: "星", pinyin: "xīng", words: ["星星", "星期", "看星星", "满天星星"] },
+          { char: "舒", pinyin: "shū", words: ["舒服", "舒适", "很舒服", "不舒服"] },
+          { char: "决", pinyin: "jué", words: ["决定", "解决", "做决定", "就这么决定了"] }
+        ],
+        grammar: {
+          title: "Complete Negation · 完全否定：“一……也/都 + 不/没……” & “一点儿也/都 + 不/没……”",
+          formulas: [
+            "一点儿 + 也/都 + 不/没 + Adj / Verb (not ... at all)",
+            "一 + Measure Word + Noun + 也/都 + 没 + Verb (never done even once)"
+          ],
+          questions: [
+            { tag: "Weekend Mood", prompt: "考完试了，我 ________ ！", meaning: "Exams are over—I'm not nervous at all!", hint: "语序：一点儿 + 也 + 不 + 紧张", tiles: ["一点儿", "也", "不", "紧张"], answer: "一点儿也不紧张" },
+            { tag: "First Time", prompt: "我 ________ 过，这个周末一定要试试！", meaning: "I've never been camping even once—let's try it this weekend!", hint: "语序：一次 + 露营 + 也没 + 去过", tiles: ["一次", "露营", "也没", "去过"], answer: "一次露营也没去过" },
+            { tag: "Outdoors", prompt: "天气这么好，我 ________ 。", meaning: "The weather is so nice; I don't want to stay at home at all.", hint: "语序：一点儿 + 也不想 + 待在家里", tiles: ["一点儿", "也不想", "待在家里"], answer: "一点儿也不想待在家里" },
+            { tag: "Snacks", prompt: "刚才带的薯片太好吃了，现在 ________ 。", meaning: "The potato chips we brought were so good—there isn't a single piece left now!", hint: "语序：一片 + 也 + 没有了", tiles: ["一片", "也", "没有了"], answer: "一片也没有了" }
+          ],
+          wordBankFill: {
+            bank: ["周末", "放松", "露营", "舒服", "决定"],
+            items: [
+              { before: "这个", after: "我们去哪儿玩？", answer: "周末" },
+              { before: "考完试了，我想去郊外", after: "一下。", answer: "放松" },
+              { before: "我一次", after: "也没去过，好期待！", answer: "露营" },
+              { before: "吹着晚风看星星，一定特别", after: "。", answer: "舒服" },
+              { before: "太好了，就这么", after: "了！", answer: "决定" }
+            ]
+          },
+          transforms: [
+            { base: "我不想待在家里。", rule: "用「一点儿也……」改写", answer: "我一点儿也不想待在家里。" },
+            { base: "我没有去过露营。", rule: "用「一次……也没……」改写", answer: "我一次露营也没去过。" }
+          ]
+        },
+        chat: {
+          sceneTitle: "💬 周五放学 · Weekend Camping Chat",
+          exitKeywords: ["周末", "放松", "一点儿也不"],
+          messages: [
+            { sender: "A", name: "Teacher", text: "终于到周末啦！你想怎么放松一下？" },
+            { sender: "B", name: "Student", text: "这周天气这么好，我一点儿也不想待在家里！" },
+            { sender: "A", name: "Teacher", text: "那咱们去草地露营怎么样？搭帐篷、吃零食！" },
+            { sender: "B", name: "Student", text: "太棒了！我一次露营也没去过，晚上还能看星星。" },
+            { sender: "A", name: "Teacher", text: "对，吹着晚风聊聊天，一定特别舒服！" },
+            { sender: "B", name: "Student", text: "就这么决定了，我现在就去买零食！" }
+          ]
+        }
+      }
+    };
+
+    let currentLesson = JSON.parse(JSON.stringify(PRESET_LESSONS.lesson4));
+    let currentModalIdx = 0;
+    let hidePinyin = false;
+    let hideTrans = false;
+    let hideTextPy = false;
+    let hideTextTrans = false;
+
+    let selectedClueId = null;
+    let selectedTargetChar = null;
+    let matchedIds = new Set();
+    let shuffledClues = [];
+    let shuffledTargets = [];
+
+    let enzhSelectedId = null;
+    let enzhSelectedZh = null;
+    let enzhMatchedIds = new Set();
+    let enzhPairs = [];
+    let enzhShuffledMeans = [];
+    let enzhShuffledZh = [];
+
+    let currentGrammarIdx = 0;
+    let slotTiles = [];
+    let bankTiles = [];
+    let solvedGrammarSet = new Set();
+
+    let currentFillIdx = 0;
+    let selectedFillWord = null;
+    let solvedFillMap = {};
+
+    let currentTransformIdx = 0;
+    let solvedTransformSet = new Set();
+    let transformInputs = {};
+
+    let chatMaskMode = "none";
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedKey = localStorage.getItem("gemini_mandarin_api_key");
+      if (savedKey) {
+        const keyInput = document.getElementById("geminiApiKeyInput");
+        if (keyInput) keyInput.value = savedKey;
+      }
+      setupDropzone();
+      updateScriptButtons();
+      renderAllModules();
+      fillBuilderTextareaFromLesson(currentLesson);
+    });
+
+    window.addEventListener("resize", () => {
+      renderMatchConnectors();
+      renderEnZhConnectors();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      const overlay = document.getElementById("legoModalOverlay");
+      if (!overlay.classList.contains("open")) return;
+      if (e.key === "Escape") closeLegoModal();
+      if (e.key === "ArrowLeft") navigateModal(-1);
+      if (e.key === "ArrowRight") navigateModal(1);
+    });
+
+    function loadPresetLesson(key) {
+      if (!PRESET_LESSONS[key]) return;
+      currentLesson = JSON.parse(JSON.stringify(PRESET_LESSONS[key]));
+      document.getElementById("presetBtn4").classList.toggle("active", key === "lesson4");
+      document.getElementById("presetBtn5").classList.toggle("active", key === "lesson5");
+      renderAllModules();
+      fillBuilderTextareaFromLesson(currentLesson);
+      showToast(`Loaded: ${convertScript(currentLesson.lessonTitle)}`);
+    }
+
+    function fillBuilderTextareaFromLesson(lesson) {
+      const lines = [
+        `【课程标题】${lesson.lessonTitle}`,
+        "",
+        "【课文内容】",
+        ...(lesson.lessonText || []).map(l => `${l.speaker}：${l.hanzi}`),
+        "",
+        "【核心生词】",
+        ...lesson.vocab.map(v => `${v.word} (${v.pinyin}) - ${v.en}`),
+        "",
+        "【语法句式】",
+        lesson.grammar.title,
+        ...lesson.grammar.formulas
+      ];
+      const ta = document.getElementById("rawSourceTextarea");
+      if (ta) ta.value = lines.join("\n");
+    }
+
+    function renderAllModules() {
+      document.getElementById("headerLessonTitle").textContent = convertScript(currentLesson.lessonTitle);
+      document.getElementById("headerStudentTag").textContent = `${convertScript(currentLesson.targetStudentProfile)} · Interactive Chinese Lesson`;
+
+      renderFlashcards();
+      renderTextStudy();
+      initMatchGame();
+      renderSpotGames();
+      renderWordCompounds();
+      initEnZhMatch();
+      initGrammarModule();
+      renderChatModule();
+    }
+
+    function updateRateLabel() {
+      const val = parseFloat(document.getElementById("rateSlider").value).toFixed(2);
+      document.getElementById("rateLabel").textContent = `${val}x`;
+    }
+
+    function speak(text, onEndCallback = null) {
+      if (!("speechSynthesis" in window)) {
+        showToast("Audio not supported in this browser");
+        if (onEndCallback) onEndCallback();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const cleanText = convertScript(String(text || "")).replace(/[（(][^）)]*[）)]/g, "").trim();
+      const utter = new SpeechSynthesisUtterance(cleanText);
+      utter.lang = scriptMode === "trad" ? "zh-TW" : "zh-CN";
+      utter.rate = parseFloat(document.getElementById("rateSlider").value) || 0.65;
+
+      const voices = window.speechSynthesis.getVoices();
+      const zhVoice = voices.find(v => v.lang.includes(scriptMode === "trad" ? "zh-TW" : "zh-CN"))
+        || voices.find(v => v.lang.includes("zh"));
+      if (zhVoice) utter.voice = zhVoice;
+
+      if (onEndCallback) {
+        utter.onend = onEndCallback;
+        utter.onerror = onEndCallback;
+      }
+      window.speechSynthesis.speak(utter);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === `panel-${tabName}`);
+      });
+      requestAnimationFrame(() => {
+        renderMatchConnectors();
+        renderEnZhConnectors();
+      });
+    }
+
+    function drawBezierBetween(svgEl, arenaEl, leftEl, rightEl, className) {
+      if (!svgEl || !arenaEl || !leftEl || !rightEl) return "";
+      const aRect = arenaEl.getBoundingClientRect();
+      const lRect = leftEl.getBoundingClientRect();
+      const rRect = rightEl.getBoundingClientRect();
+      if (!aRect.width || !aRect.height) return "";
+
+      const x1 = lRect.right - aRect.left;
+      const y1 = lRect.top + lRect.height / 2 - aRect.top;
+      const x2 = rRect.left - aRect.left;
+      const y2 = rRect.top + rRect.height / 2 - aRect.top;
+      const dx = Math.max(36, Math.abs(x2 - x1) * 0.45);
+      const d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+
+      return `<path d="${d}" class="${className}" />`;
+    }
+
+    // 1. Flashcards & Full-Screen LEGO Modal
+    function toggleCardDisplay(type) {
+      const grid = document.getElementById("cardsGrid");
+      if (type === "pinyin") {
+        hidePinyin = !hidePinyin;
+        grid.classList.toggle("hide-pinyin", hidePinyin);
+        const btn = document.getElementById("togglePinyinBtn");
+        btn.textContent = hidePinyin ? "🙈 拼音 Hidden" : "👁️ 拼音 Pinyin";
+        btn.classList.toggle("off", hidePinyin);
+      } else {
+        hideTrans = !hideTrans;
+        grid.classList.toggle("hide-en", hideTrans);
+        const btn = document.getElementById("toggleEnBtn");
+        btn.textContent = hideTrans ? "🙈 译文 Hidden" : "👁️ 译文 Meaning";
+        btn.classList.toggle("off", hideTrans);
+      }
+    }
+
+    function renderFlashcards() {
+      const grid = document.getElementById("cardsGrid");
+      grid.innerHTML = currentLesson.vocab.map((item, idx) => {
+        const displayWord = convertScript(item.word);
+        const displayTrans = getVocabTranslation(item);
+        return `
+          <div class="flashcard" onclick="openLegoModal(${idx})">
+            <div class="card-top-row">
+              <span class="card-num">#${idx + 1}</span>
+              <button class="audio-mini-btn" title="Slow Audio / 慢速朗读" onclick="event.stopPropagation(); speak('${escapeQuotes(displayWord)}')">🔊</button>
+            </div>
+            <div>
+              <div class="fc-pinyin">${item.pinyin}</div>
+              <div class="fc-hanzi">${displayWord}</div>
+              <div class="fc-en">${escapeHtml(displayTrans)}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openLegoModal(idx) {
+      currentModalIdx = idx;
+      renderLegoModalContent();
+      document.getElementById("legoModalOverlay").classList.add("open");
+      speak(currentLesson.vocab[currentModalIdx].word);
+    }
+
+    function closeLegoModal() {
+      document.getElementById("legoModalOverlay").classList.remove("open");
+    }
+
+    function navigateModal(delta) {
+      const total = currentLesson.vocab.length;
+      currentModalIdx = (currentModalIdx + delta + total) % total;
+      renderLegoModalContent();
+      speak(currentLesson.vocab[currentModalIdx].word);
+    }
+
+    function replayLegoAnimation() {
+      renderLegoModalContent();
+      speak(currentLesson.vocab[currentModalIdx].word);
+    }
+
+    function renderLegoModalContent() {
+      const total = currentLesson.vocab.length;
+      const item = currentLesson.vocab[currentModalIdx];
+      const prevItem = currentLesson.vocab[(currentModalIdx - 1 + total) % total];
+      const nextItem = currentLesson.vocab[(currentModalIdx + 1) % total];
+
+      const displayWord = convertScript(item.word);
+      const displayTrans = getVocabTranslation(item);
+      const displayTipZh = convertScript(item.tipZh || "");
+      const displayTipEn = item.tipEn ? `${targetLang.toUpperCase()}: ${item.tipEn}` : "";
+
+      document.getElementById("modalCounterText").textContent = `生词卡片 ${currentModalIdx + 1} / ${total} · LEGO Character Lab`;
+      document.getElementById("modalHanzi").textContent = displayWord;
+      document.getElementById("modalPinyin").textContent = item.pinyin;
+      document.getElementById("modalEn").textContent = displayTrans;
+      document.getElementById("modalTipZh").textContent = displayTipZh;
+      document.getElementById("modalTipEn").textContent = displayTipEn;
+
+      document.getElementById("modalPrevBtn").textContent = `⬅️ 上一张：${convertScript(prevItem.word)}`;
+      document.getElementById("modalNextBtn").textContent = `下一张：${convertScript(nextItem.word)} ➡️`;
+
+      const charsList = item.chars || [];
+      const charsContainer = document.getElementById("legoCharsContainer");
+      charsContainer.classList.toggle("single-char", charsList.length === 1);
+
+      charsContainer.innerHTML = charsList.map((cObj, cIndex) => {
+        const displayChar = convertScript(cObj.char);
+        const bricksHtml = (cObj.bricks || []).map((b, bIdx) => {
+          const delay = (cIndex * 0.14 + bIdx * 0.11).toFixed(2);
+          const plusSign = bIdx > 0 ? `<span class="lego-operator">+</span>` : "";
+          const pyBadge = b.py ? `<span class="lego-brick-py">(${b.py})</span>` : "";
+          return `
+            ${plusSign}
+            <div class="lego-brick-unit" style="animation-delay: ${delay}s;">
+              <div class="lego-brick ${b.color || 'brick-blue'}">
+                <span>${convertScript(b.part)}</span>${pyBadge}
+              </div>
+              <span class="brick-meaning">${convertScript(b.label || "")}</span>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="lego-char-box">
+            <div class="lego-assembly-row">
+              ${bricksHtml}
+              <span class="lego-operator">=</span>
+              <div class="lego-result-wrap">
+                <div class="lego-result-tile" title="Tap for character sound / 点击单字发音" onclick="speak('${escapeQuotes(displayChar)}')">${displayChar}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const collocBox = document.getElementById("modalCollocations");
+      collocBox.innerHTML = (item.collocations || []).map(c => {
+        const dc = convertScript(c);
+        return `<button class="colloc-chip" onclick="speak('${escapeQuotes(dc)}')">🔊 ${dc}</button>`;
+      }).join("");
+    }
+
+    function speakModalWord() {
+      const item = currentLesson.vocab[currentModalIdx];
+      if (item) speak(item.word);
+    }
+
+    // 2. Text Study
+    function toggleTextDisplay(type) {
+      const list = document.getElementById("lessonTextList");
+      if (type === "py") {
+        hideTextPy = !hideTextPy;
+        list.classList.toggle("hide-text-py", hideTextPy);
+        const btn = document.getElementById("toggleTextPyBtn");
+        btn.textContent = hideTextPy ? "🙈 拼音 Hidden" : "👁️ 拼音 Pinyin";
+        btn.classList.toggle("off", hideTextPy);
+      } else {
+        hideTextTrans = !hideTextTrans;
+        list.classList.toggle("hide-text-en", hideTextTrans);
+        const btn = document.getElementById("toggleTextEnBtn");
+        btn.textContent = hideTextTrans ? "🙈 翻译 Hidden" : "👁️ 翻译 Translation";
+        btn.classList.toggle("off", hideTextTrans);
+      }
+    }
+
+    function highlightVocabInLine(sentence) {
+      let html = escapeHtml(convertScript(sentence));
+      const sortedVocab = currentLesson.vocab
+        .map((v, idx) => ({ word: convertScript(v.word), idx }))
+        .sort((a, b) => b.word.length - a.word.length);
+
+      sortedVocab.forEach(({ word, idx }) => {
+        if (!word) return;
+        const safeWord = escapeRegex(escapeHtml(word));
+        const regex = new RegExp(safeWord, "g");
+        html = html.replace(
+          regex,
+          `<span class="vocab-highlight" title="Open LEGO breakdown for「${word}」" onclick="event.stopPropagation(); openLegoModal(${idx})">${word}</span>`
+        );
+      });
+      return html;
+    }
+
+    function renderTextStudy() {
+      const list = document.getElementById("lessonTextList");
+      const lines = currentLesson.lessonText || [];
+      list.innerHTML = lines.map((line, i) => `
+        <div class="text-line-item" id="text-line-${i}">
+          <span class="speaker-pill ${line.role === 'B' ? 'alt' : ''}">${convertScript(line.speaker || (line.role === 'B' ? 'B' : 'A'))}</span>
+          <div class="line-body">
+            <div class="line-pinyin">${line.pinyin || ""}</div>
+            <div class="line-hanzi">${highlightVocabInLine(line.hanzi)}</div>
+            <div class="line-en">${escapeHtml(getLineTranslation(line))}</div>
+          </div>
+          <button class="audio-mini-btn" title="Listen & shadow / 慢速跟读" onclick="speakTextLine(${i})">🔊</button>
+        </div>
+      `).join("");
+
+      const qList = document.getElementById("lessonQuestionsList");
+      const questions = currentLesson.comprehensionQuestions || [];
+      qList.innerHTML = questions.map((qObj, idx) => {
+        const qText = convertScript(qObj.q);
+        const ansText = convertScript(qObj.ans);
+        return `
+          <div class="comp-q-card">
+            <div class="comp-q-title">
+              <span>${qText}</span>
+              <button class="audio-mini-btn" title="Listen to question / 朗读问题" onclick="speak('${escapeQuotes(qText)}')">🔊</button>
+            </div>
+            ${qObj.qPy ? `<div class="comp-q-py">${qObj.qPy}</div>` : ""}
+            ${qObj.qEn ? `<div class="comp-q-en">${escapeHtml(qObj.qEn)}</div>` : ""}
+            <div style="margin-top: 10px; display: flex; gap: 8px;">
+              <button class="pill-toggle" onclick="toggleCompAnswer(${idx})">👁️ 揭晓答案 / Reveal Answer</button>
+            </div>
+            <div id="comp-ans-${idx}" class="comp-ans-box">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                <span>✅ ${ansText}</span>
+                <button class="audio-mini-btn" title="Listen to answer / 朗读答案" onclick="speak('${escapeQuotes(ansText)}')">🔊</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function speakTextLine(idx) {
+      document.querySelectorAll(".text-line-item").forEach(el => el.classList.remove("speaking"));
+      const row = document.getElementById(`text-line-${idx}`);
+      if (row) row.classList.add("speaking");
+      speak(currentLesson.lessonText[idx].hanzi, () => {
+        if (row) row.classList.remove("speaking");
+      });
+    }
+
+    function playFullLessonText() {
+      const lines = currentLesson.lessonText || [];
+      if (!lines.length) return;
+      let idx = 0;
+      function next() {
+        document.querySelectorAll(".text-line-item").forEach(el => el.classList.remove("speaking"));
+        if (idx >= lines.length) return;
+        const row = document.getElementById(`text-line-${idx}`);
+        if (row) {
+          row.classList.add("speaking");
+          row.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+        const text = lines[idx].hanzi;
+        idx++;
+        speak(text, () => setTimeout(next, 320));
+      }
+      next();
+    }
+
+    function toggleCompAnswer(idx) {
+      const box = document.getElementById(`comp-ans-${idx}`);
+      if (!box) return;
+      box.classList.toggle("revealed");
+      if (box.classList.contains("revealed")) {
+        speak(currentLesson.comprehensionQuestions[idx].ans);
+      }
+    }
+
+    // 3. Character Games (Dual LEGO Bricks on Left)
+    function parseClueParts(pair) {
+      if (Array.isArray(pair.parts) && pair.parts.length) return pair.parts;
+      if (pair.clue) {
+        return String(pair.clue).split("+").map(chunk => {
+          const m = chunk.trim().match(/^(.+?)\s*[（(]([^）)]+)[）)]$/);
+          return m ? { part: m[1].trim(), py: m[2].trim() } : { part: chunk.trim(), py: "" };
+        });
+      }
+      return [];
+    }
+
+    function initMatchGame() {
+      selectedClueId = null;
+      selectedTargetChar = null;
+      matchedIds = new Set();
+      const pairs = (currentLesson.matchPairs || []).map((p, i) => ({
+        ...p,
+        partsList: parseClueParts(p),
+        colorOffset: i * 2
+      }));
+      shuffledClues = shuffleArray([...pairs]);
+      shuffledTargets = shuffleArray([...pairs]);
+      renderMatchGame();
+    }
+
+    function renderMatchGame() {
+      const cluesCol = document.getElementById("matchCluesCol");
+      const targetsCol = document.getElementById("matchTargetsCol");
+
+      cluesCol.innerHTML = shuffledClues.map((p) => {
+        const isMatched = matchedIds.has(p.id);
+        const isSelected = selectedClueId === p.id;
+        const bricksHtml = (p.partsList || []).map((b, bIdx) => {
+          const cClass = MATCH_BRICK_COLORS[(p.colorOffset + bIdx) % MATCH_BRICK_COLORS.length];
+          const pyTag = b.py ? `<span class="mini-brick-py">(${b.py})</span>` : "";
+          const plus = bIdx > 0 ? `<span class="mini-plus">+</span>` : "";
+          return `${plus}<div class="mini-brick ${cClass}"><span>${convertScript(b.part)}</span>${pyTag}</div>`;
+        }).join("");
+
+        return `
+          <div class="lego-pair-btn ${isMatched ? "matched" : ""} ${isSelected ? "selected" : ""}"
+               data-clue-id="${p.id}" onclick="selectMatchClue('${p.id}')">
+            ${bricksHtml}
+          </div>
+        `;
+      }).join("");
+
+      targetsCol.innerHTML = shuffledTargets.map(p => {
+        const isMatched = matchedIds.has(p.id);
+        const dt = convertScript(p.target);
+        const isSelected = selectedTargetChar === dt;
+        return `
+          <div class="match-target ${isMatched ? "matched" : ""} ${isSelected ? "selected" : ""}"
+               data-target-char="${escapeHtml(dt)}" onclick="selectMatchTarget('${escapeQuotes(dt)}')">
+            ${dt}
+          </div>
+        `;
+      }).join("");
+
+      requestAnimationFrame(renderMatchConnectors);
+    }
+
+    function renderMatchConnectors() {
+      const svg = document.getElementById("matchSvgLayer");
+      const arena = document.getElementById("matchArena");
+      if (!svg || !arena) return;
+
+      let markup = "";
+      matchedIds.forEach(id => {
+        const pair = (currentLesson.matchPairs || []).find(p => p.id === id);
+        if (!pair) return;
+        const leftEl = arena.querySelector(`[data-clue-id="${id}"]`);
+        const rightEl = arena.querySelector(`[data-target-char="${CSS.escape(convertScript(pair.target))}"]`);
+        if (leftEl && rightEl) {
+          markup += drawBezierBetween(svg, arena, leftEl, rightEl, "link-matched-glow")
+                 + drawBezierBetween(svg, arena, leftEl, rightEl, "link-matched-path")
+                 + drawBezierBetween(svg, arena, leftEl, rightEl, "link-flow-dots");
+        }
+      });
+
+      if (selectedClueId && selectedTargetChar) {
+        const leftEl = arena.querySelector(`[data-clue-id="${selectedClueId}"]`);
+        const rightEl = arena.querySelector(`[data-target-char="${CSS.escape(selectedTargetChar)}"]`);
+        if (leftEl && rightEl) {
+          markup += drawBezierBetween(svg, arena, leftEl, rightEl, "link-draft-path");
+        }
+      }
+
+      svg.innerHTML = markup;
+    }
+
+    function selectMatchClue(id) {
+      if (matchedIds.has(id)) return;
+      selectedClueId = (selectedClueId === id) ? null : id;
+      checkMatchAttempt();
+      renderMatchGame();
+    }
+
+    function selectMatchTarget(char) {
+      const pair = (currentLesson.matchPairs || []).find(p => convertScript(p.target) === char);
+      if (pair && matchedIds.has(pair.id)) return;
+      selectedTargetChar = (selectedTargetChar === char) ? null : char;
+      speak(char);
+      checkMatchAttempt();
+      renderMatchGame();
+    }
+
+    function checkMatchAttempt() {
+      if (!selectedClueId || !selectedTargetChar) return;
+      const clueObj = (currentLesson.matchPairs || []).find(p => p.id === selectedClueId);
+      if (clueObj && convertScript(clueObj.target) === selectedTargetChar) {
+        matchedIds.add(clueObj.id);
+        const formulaText = parseClueParts(clueObj).map(x => convertScript(x.part)).join(" + ");
+        showToast(`🎉 Matched! ${formulaText} = ${selectedTargetChar}`);
+        speak(selectedTargetChar);
+        selectedClueId = null;
+        selectedTargetChar = null;
+        if (matchedIds.size === (currentLesson.matchPairs || []).length) {
+          setTimeout(() => showToast("🏆 All LEGO character pairs matched!"), 500);
+        }
+      } else {
+        showToast("🤔 Try another pair!");
+        selectedClueId = null;
+        selectedTargetChar = null;
+      }
+    }
+
+    function resetMatchGame() {
+      initMatchGame();
+      showToast("🔄 Shuffled");
+    }
+
+    function renderSpotGames() {
+      const list = document.getElementById("spotGamesList");
+      const items = currentLesson.spotDiffs || [];
+      list.innerHTML = items.map((item, idx) => {
+        const ans = convertScript(item.answer);
+        return `
+          <div class="spot-card">
+            <div style="font-size: 14px; font-weight: 700; color: #334155;">${idx + 1}. ${convertScript(item.prompt)}</div>
+            <div class="spot-choices">
+              ${item.options.map(opt => {
+                const dOpt = convertScript(opt);
+                return `<button class="spot-btn" onclick="checkSpotChoice(this, '${escapeQuotes(dOpt)}', '${escapeQuotes(ans)}')">${dOpt}</button>`;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function checkSpotChoice(btn, chosen, answer) {
+      const parent = btn.parentElement;
+      parent.querySelectorAll(".spot-btn").forEach(b => b.classList.remove("correct", "wrong"));
+      if (chosen === answer) {
+        btn.classList.add("correct");
+        speak(answer);
+        showToast(`✅ Great job! ${answer}`);
+      } else {
+        btn.classList.add("wrong");
+        showToast("❌ Look closely at the strokes and try again!");
+      }
+    }
+
+    function renderWordCompounds() {
+      const list = document.getElementById("wordCompoundsList");
+      const items = currentLesson.wordCompounds || [];
+      list.innerHTML = items.map(item => {
+        const dc = convertScript(item.char);
+        return `
+          <div class="compound-card">
+            <div class="compound-head">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="compound-char">${dc}</span>
+                <span style="font-weight: 700; color: var(--primary-dark);">${item.pinyin || ""}</span>
+              </div>
+              <button class="audio-mini-btn" onclick="speak('${escapeQuotes(dc)}')">🔊</button>
+            </div>
+            <div class="compound-chips">
+              ${(item.words || []).map(w => {
+                const dw = convertScript(w);
+                return `<span class="compound-chip" onclick="speak('${escapeQuotes(dw)}')">🔊 ${dw}</span>`;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // 4. Standalone Chinese-English Matching Module
+    function initEnZhMatch() {
+      enzhSelectedId = null;
+      enzhSelectedZh = null;
+      enzhMatchedIds = new Set();
+      enzhPairs = (currentLesson.vocab || []).slice(0, 8).map((v, idx) => ({
+        id: `ez-${idx}`,
+        zh: convertScript(v.word),
+        meaning: getVocabTranslation(v)
+      }));
+      enzhShuffledMeans = shuffleArray([...enzhPairs]);
+      enzhShuffledZh = shuffleArray([...enzhPairs]);
+      renderEnZhMatch();
+    }
+
+    function renderEnZhMatch() {
+      const meanCol = document.getElementById("enzhMeanCol");
+      const zhCol = document.getElementById("enzhZhCol");
+      const badge = document.getElementById("enzhProgressBadge");
+
+      if (badge) {
+        badge.textContent = `Matched ${enzhMatchedIds.size} / ${enzhPairs.length}`;
+      }
+
+      meanCol.innerHTML = enzhShuffledMeans.map(item => {
+        const isMatched = enzhMatchedIds.has(item.id);
+        const isSelected = enzhSelectedId === item.id;
+        return `
+          <div class="enzh-mean-tile ${isMatched ? "matched" : ""} ${isSelected ? "selected" : ""}"
+               data-enzh-id="${item.id}" onclick="selectEnZhMean('${item.id}')">
+            <span>${escapeHtml(item.meaning)}</span>
+            <span>${isMatched ? "✅" : ""}</span>
+          </div>
+        `;
+      }).join("");
+
+      zhCol.innerHTML = enzhShuffledZh.map(item => {
+        const isMatched = enzhMatchedIds.has(item.id);
+        const isSelected = enzhSelectedZh === item.zh;
+        return `
+          <div class="enzh-zh-tile ${isMatched ? "matched" : ""} ${isSelected ? "selected" : ""}"
+               data-enzh-zh="${escapeHtml(item.zh)}" onclick="selectEnZhTarget('${escapeQuotes(item.zh)}')">
+            ${item.zh}
+          </div>
+        `;
+      }).join("");
+
+      requestAnimationFrame(renderEnZhConnectors);
+    }
+
+    function renderEnZhConnectors() {
+      const svg = document.getElementById("enzhSvgLayer");
+      const arena = document.getElementById("enzhArena");
+      if (!svg || !arena) return;
+
+      let markup = "";
+      enzhMatchedIds.forEach(id => {
+        const pair = enzhPairs.find(p => p.id === id);
+        if (!pair) return;
+        const leftEl = arena.querySelector(`[data-enzh-id="${id}"]`);
+        const rightEl = arena.querySelector(`[data-enzh-zh="${CSS.escape(pair.zh)}"]`);
+        if (leftEl && rightEl) {
+          markup += drawBezierBetween(svg, arena, leftEl, rightEl, "link-matched-glow")
+                 + drawBezierBetween(svg, arena, leftEl, rightEl, "link-matched-path")
+                 + drawBezierBetween(svg, arena, leftEl, rightEl, "link-flow-dots");
+        }
+      });
+
+      if (enzhSelectedId && enzhSelectedZh) {
+        const leftEl = arena.querySelector(`[data-enzh-id="${enzhSelectedId}"]`);
+        const rightEl = arena.querySelector(`[data-enzh-zh="${CSS.escape(enzhSelectedZh)}"]`);
+        if (leftEl && rightEl) {
+          markup += drawBezierBetween(svg, arena, leftEl, rightEl, "link-draft-path");
+        }
+      }
+
+      svg.innerHTML = markup;
+    }
+
+    function selectEnZhMean(id) {
+      if (enzhMatchedIds.has(id)) return;
+      enzhSelectedId = (enzhSelectedId === id) ? null : id;
+      checkEnZhAttempt();
+      renderEnZhMatch();
+    }
+
+    function selectEnZhTarget(zh) {
+      const pair = enzhPairs.find(p => p.zh === zh);
+      if (pair && enzhMatchedIds.has(pair.id)) return;
+      enzhSelectedZh = (enzhSelectedZh === zh) ? null : zh;
+      speak(zh);
+      checkEnZhAttempt();
+      renderEnZhMatch();
+    }
+
+    function checkEnZhAttempt() {
+      if (!enzhSelectedId || !enzhSelectedZh) return;
+      const meanObj = enzhPairs.find(p => p.id === enzhSelectedId);
+      if (meanObj && meanObj.zh === enzhSelectedZh) {
+        enzhMatchedIds.add(meanObj.id);
+        showToast(`🎉 Matched! ${enzhSelectedZh} = ${meanObj.meaning}`);
+        speak(enzhSelectedZh);
+        enzhSelectedId = null;
+        enzhSelectedZh = null;
+        if (enzhMatchedIds.size === enzhPairs.length) {
+          setTimeout(() => showToast("🏆 All word pairs matched!"), 450);
+        }
+      } else {
+        showToast("🤔 Not a match yet—try again!");
+        enzhSelectedId = null;
+        enzhSelectedZh = null;
+      }
+    }
+
+    function resetEnZhMatch() {
+      initEnZhMatch();
+      showToast("🔄 Shuffled");
+    }
+
+    // 5. Word Order & Grammar 3-Stage Training (Large Single-Question Focus Mode)
+    function switchGrammarStage(stageNum) {
+      [1, 2, 3].forEach(n => {
+        document.getElementById(`stageBtn${n}`).classList.toggle("active", n === stageNum);
+        document.getElementById(`grammarStage${n}`).style.display = n === stageNum ? "block" : "none";
+      });
+    }
+
+    function initGrammarModule() {
+      currentGrammarIdx = 0;
+      solvedGrammarSet = new Set();
+
+      currentFillIdx = 0;
+      selectedFillWord = null;
+      solvedFillMap = {};
+
+      currentTransformIdx = 0;
+      solvedTransformSet = new Set();
+      transformInputs = {};
+
+      document.getElementById("grammarTitle").textContent = `🎯 ${convertScript(currentLesson.grammar.title)}`;
+      document.getElementById("grammarFormulas").innerHTML = (currentLesson.grammar.formulas || [])
+        .map(f => `<div class="formula-pill">${convertScript(f)}</div>`)
+        .join("");
+      loadGrammarQuestion(0);
+      renderWordBankFill();
+      renderPatternTransforms();
+    }
+
+    function loadGrammarQuestion(idx) {
+      const questions = currentLesson.grammar.questions || [];
+      if (!questions.length) return;
+      currentGrammarIdx = idx;
+      const q = questions[idx];
+
+      slotTiles = [];
+      bankTiles = shuffleArray(q.tiles.map((text, i) => ({ id: `${idx}-${i}`, text: convertScript(text) })));
+
+      document.getElementById("grammarPromptTag").textContent = convertScript(q.tag || `Q${idx + 1}`);
+      document.getElementById("grammarPromptText").textContent = convertScript(q.prompt);
+
+      const meaning = getGrammarMeaning(q);
+      const cueEl = document.getElementById("grammarMeaningCue");
+      cueEl.textContent = meaning ? `🌐 ${targetLang.toUpperCase()}: ${meaning}` : "";
+      cueEl.style.display = meaning ? "inline-block" : "none";
+
+      const hintBox = document.getElementById("grammarHintBox");
+      hintBox.style.display = "none";
+      hintBox.textContent = `💡 Word Order Hint: ${convertScript(q.hint || "")}`;
+
+      const fb = document.getElementById("grammarFeedbackBox");
+      fb.className = "grammar-feedback-box";
+      fb.textContent = "";
+
+      renderGrammarPills();
+      renderGrammarTiles();
+    }
+
+    function renderGrammarPills() {
+      const questions = currentLesson.grammar.questions || [];
+      document.getElementById("grammarQuestionPills").innerHTML = questions.map((q, idx) => `
+        <button class="q-pill ${idx === currentGrammarIdx ? "active" : ""} ${solvedGrammarSet.has(idx) ? "solved" : ""}"
+                onclick="loadGrammarQuestion(${idx})">
+          ${solvedGrammarSet.has(idx) ? "✅ " : ""}${idx + 1}. ${convertScript(q.tag)}
+        </button>
+      `).join("");
+    }
+
+    function renderGrammarTiles() {
+      const slotEl = document.getElementById("grammarAnswerSlot");
+      const bankEl = document.getElementById("grammarWordBank");
+
+      if (slotTiles.length === 0) {
+        slotEl.innerHTML = `<span style="color: #94a3b8; font-size: 15px;">Tap word tiles below in order to build the sentence...</span>`;
+      } else {
+        slotEl.innerHTML = slotTiles.map((t, i) => `
+          <div class="word-tile in-slot" onclick="moveTileToBank(${i})">${t.text}</div>
+        `).join("");
+      }
+
+      bankEl.innerHTML = bankTiles.map((t, i) => `
+        <div class="word-tile" onclick="moveTileToSlot(${i})">${t.text}</div>
+      `).join("");
+    }
+
+    function moveTileToSlot(bankIdx) {
+      const [tile] = bankTiles.splice(bankIdx, 1);
+      slotTiles.push(tile);
+      speak(tile.text);
+      renderGrammarTiles();
+    }
+
+    function moveTileToBank(slotIdx) {
+      const [tile] = slotTiles.splice(slotIdx, 1);
+      bankTiles.push(tile);
+      renderGrammarTiles();
+    }
+
+    function toggleGrammarHint() {
+      const box = document.getElementById("grammarHintBox");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+
+    function checkGrammarAnswer() {
+      const q = currentLesson.grammar.questions[currentGrammarIdx];
+      const userSentence = slotTiles.map(t => t.text).join("");
+      const targetClean = convertScript(q.answer).replace(/[，。！？、\s]/g, "");
+      const fb = document.getElementById("grammarFeedbackBox");
+      const meaning = getGrammarMeaning(q);
+
+      if (userSentence === targetClean) {
+        solvedGrammarSet.add(currentGrammarIdx);
+        renderGrammarPills();
+        fb.className = "grammar-feedback-box ok";
+        fb.innerHTML = `<strong>✅ Correct! / 语序完全正确：${convertScript(q.answer)}</strong>${meaning ? `<div style="margin-top:4px;font-size:14px;">🌐 ${escapeHtml(meaning)}</div>` : ""}`;
+        showToast(`🎉 Great! ${convertScript(q.answer)}`);
+        speak(q.answer);
+      } else {
+        fb.className = "grammar-feedback-box warn";
+        fb.innerHTML = `<strong>🤔 Word order check / 语序再调整一下：</strong> ${convertScript(q.hint || "Remember: Subject + Time/Place + 一点儿也/都 + 不/没 + Verb/Adj.")}`;
+        showToast("🤔 Check word order and tap tiles to adjust!");
+      }
+    }
+
+    function resetCurrentGrammar() { loadGrammarQuestion(currentGrammarIdx); }
+    function nextGrammarQuestion() { loadGrammarQuestion((currentGrammarIdx + 1) % currentLesson.grammar.questions.length); }
+
+    // Stage 2: Single-Question Large Focus Mode
+    function renderWordBankFill() {
+      const wb = currentLesson.grammar.wordBankFill || { bank: [], items: [] };
+      const items = wb.items || [];
+      if (!items.length) return;
+      if (currentFillIdx >= items.length) currentFillIdx = 0;
+
+      document.getElementById("fillNavPills").innerHTML = items.map((_, idx) => `
+        <button class="q-pill ${idx === currentFillIdx ? "active" : ""} ${solvedFillMap[idx] ? "solved" : ""}"
+                onclick="selectFillQuestion(${idx})">
+          ${solvedFillMap[idx] ? "✅ " : ""}第 ${idx + 1} 题
+        </button>
+      `).join("");
+
+      document.getElementById("wordBankFillPills").innerHTML = (wb.bank || []).map(w => {
+        const dw = convertScript(w);
+        return `<span class="bank-word-pill ${selectedFillWord === dw ? "selected" : ""}" onclick="selectFillWord('${escapeQuotes(dw)}')">${dw}</span>`;
+      }).join("");
+
+      const it = items[currentFillIdx];
+      const ans = convertScript(it.answer);
+      const isSolved = Boolean(solvedFillMap[currentFillIdx]);
+      const fullSentence = convertScript(it.before) + ans + convertScript(it.after);
+
+      document.getElementById("wordBankFillFocusBox").innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <span style="background:#e0e7ff; color:#3730a3; padding:5px 14px; border-radius:999px; font-weight:700; font-size:14px;">
+            题目 ${currentFillIdx + 1} / ${items.length}
+          </span>
+          <button class="primary-btn" style="padding:7px 14px; border-radius:999px;" onclick="speak('${escapeQuotes(fullSentence)}')">🔊 朗读整句 Listen</button>
+        </div>
+        <div class="focus-sentence-big">
+          ${convertScript(it.before)}
+          <span class="fill-blank-btn ${isSolved ? "correct" : ""}" id="fill-slot-${currentFillIdx}" onclick="applyFillWord(${currentFillIdx}, '${escapeQuotes(ans)}')">
+            ${isSolved ? ans : "（点击填入）"}
+          </span>
+          ${convertScript(it.after)}
+        </div>
+      `;
+    }
+
+    function selectFillQuestion(idx) {
+      currentFillIdx = idx;
+      renderWordBankFill();
+    }
+
+    function navFillQuestion(delta) {
+      const items = (currentLesson.grammar.wordBankFill && currentLesson.grammar.wordBankFill.items) || [];
+      if (!items.length) return;
+      currentFillIdx = (currentFillIdx + delta + items.length) % items.length;
+      renderWordBankFill();
+    }
+
+    function selectFillWord(word) {
+      selectedFillWord = (selectedFillWord === word) ? null : word;
+      speak(word);
+      renderWordBankFill();
+    }
+
+    function applyFillWord(idx, answer) {
+      if (!selectedFillWord) {
+        showToast("请先点击上方词库里的一个词语！");
+        return;
+      }
+      if (selectedFillWord === answer) {
+        solvedFillMap[idx] = answer;
+        speak(answer);
+        showToast(`✅ 填入正确：【${answer}】`);
+        selectedFillWord = null;
+        renderWordBankFill();
+      } else {
+        showToast(`🤔 「${selectedFillWord}」放这里不太合适，换一个词试试！`);
+      }
+    }
+
+    // Stage 3: Single-Question Large Focus Mode
+    function renderPatternTransforms() {
+      const list = currentLesson.grammar.transforms || [];
+      if (!list.length) return;
+      if (currentTransformIdx >= list.length) currentTransformIdx = 0;
+
+      document.getElementById("transformNavPills").innerHTML = list.map((_, idx) => `
+        <button class="q-pill ${idx === currentTransformIdx ? "active" : ""} ${solvedTransformSet.has(idx) ? "solved" : ""}"
+                onclick="selectTransformQuestion(${idx})">
+          ${solvedTransformSet.has(idx) ? "✅ " : ""}第 ${idx + 1} 题
+        </button>
+      `).join("");
+
+      const t = list[currentTransformIdx];
+      const ans = convertScript(t.answer);
+      const isRevealed = solvedTransformSet.has(currentTransformIdx);
+      const savedDraft = transformInputs[currentTransformIdx] || "";
+
+      document.getElementById("transformFocusBox").innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <span class="transform-rule-badge">${currentTransformIdx + 1} / ${list.length} · ${convertScript(t.rule)}</span>
+          <button class="secondary-btn" onclick="speak('${escapeQuotes(convertScript(t.base))}')">🔊 朗读原句</button>
+        </div>
+
+        <div class="focus-sentence-big">
+          原句：${convertScript(t.base)}
+        </div>
+
+        <input type="text" class="transform-live-input"
+               value="${escapeHtml(savedDraft)}"
+               oninput="transformInputs[${currentTransformIdx}] = this.value"
+               placeholder="课堂练习：学生口述后，老师可在此输入学生造的句子对照..." />
+
+        <div id="transform-ans-focus" class="transform-answer-banner ${isRevealed ? "revealed" : ""}">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+            <span>✅ 参考改写：${ans}</span>
+            <button class="primary-btn" style="border-radius:999px;" onclick="speak('${escapeQuotes(ans)}')">🔊 朗读答案</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectTransformQuestion(idx) {
+      currentTransformIdx = idx;
+      renderPatternTransforms();
+    }
+
+    function navTransformQuestion(delta) {
+      const list = currentLesson.grammar.transforms || [];
+      if (!list.length) return;
+      currentTransformIdx = (currentTransformIdx + delta + list.length) % list.length;
+      renderPatternTransforms();
+    }
+
+    function revealCurrentTransform() {
+      const list = currentLesson.grammar.transforms || [];
+      if (!list.length) return;
+      solvedTransformSet.add(currentTransformIdx);
+      renderPatternTransforms();
+      speak(list[currentTransformIdx].answer);
+    }
+
+    // 6. Chat
+    function setChatMask(mode) {
+      chatMaskMode = mode;
+      document.getElementById("maskNoneBtn").classList.toggle("active-mode", mode === "none");
+      document.getElementById("maskABtn").classList.toggle("active-mode", mode === "A");
+      document.getElementById("maskBBtn").classList.toggle("active-mode", mode === "B");
+      renderChatModule();
+    }
+
+    function renderChatModule() {
+      const chatData = currentLesson.chat || { sceneTitle: "💬 Role-Play Chat", exitKeywords: [], messages: [] };
+      document.getElementById("chatSceneHeader").textContent = convertScript(chatData.sceneTitle);
+      document.getElementById("exitGuideText").textContent = getExitGuideText();
+
+      const box = document.getElementById("chatMessagesBox");
+      box.innerHTML = chatData.messages.map((m, i) => {
+        const isMasked = chatMaskMode === m.sender;
+        const dText = convertScript(m.text);
+        const trans = getLineTranslation({ hanzi: m.text, en: m.en, translations: m.translations });
+        return `
+          <div class="chat-row ${m.sender}">
+            <div class="chat-sender">${convertScript(m.name)} (${m.sender})</div>
+            <div class="chat-bubble ${isMasked ? "masked" : ""}" id="chat-bubble-${i}"
+                 onclick="handleBubbleClick(this, '${escapeQuotes(dText)}')">${dText}</div>
+            ${trans ? `<div class="chat-trans">${escapeHtml(trans)}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      const kwBox = document.getElementById("exitKeywordsBox");
+      kwBox.innerHTML = (chatData.exitKeywords || []).map(kw => {
+        const dKw = convertScript(kw);
+        return `<span class="kw-chip" onclick="insertKeywordToExit('${escapeQuotes(dKw)}')">+ 【${dKw}】</span>`;
+      }).join("");
+    }
+
+    function handleBubbleClick(el, text) {
+      if (el.classList.contains("masked")) el.classList.remove("masked");
+      speak(text);
+    }
+
+    function playAllChat() {
+      const msgs = (currentLesson.chat && currentLesson.chat.messages) || [];
+      if (!msgs.length) return;
+      let idx = 0;
+      function playNext() {
+        document.querySelectorAll(".chat-bubble").forEach(b => b.classList.remove("active-speaking"));
+        if (idx >= msgs.length) return;
+        const bubble = document.getElementById(`chat-bubble-${idx}`);
+        if (bubble) {
+          bubble.classList.remove("masked");
+          bubble.classList.add("active-speaking");
+          bubble.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+        const text = msgs[idx].text;
+        idx++;
+        speak(text, () => setTimeout(playNext, 350));
+      }
+      playNext();
+    }
+
+    function insertKeywordToExit(kw) {
+      const input = document.getElementById("exitTicketInput");
+      input.value += (input.value ? " " : "") + kw;
+      input.focus();
+      speak(kw);
+    }
+
+    function submitExitTicket() {
+      const input = document.getElementById("exitTicketInput");
+      const val = input.value.trim();
+      if (!val) {
+        showToast("Please enter a sentence first!");
+        return;
+      }
+      const wall = document.getElementById("exitTicketWall");
+      const badge = document.createElement("div");
+      badge.style.cssText = "background:#ecfdf5; border:1.5px solid #6ee7b7; color:#065f46; padding:10px 12px; border-radius:12px; font-size:14px; font-weight:600;";
+      badge.textContent = `🏅 Exit Sentence: ${val}`;
+      wall.prepend(badge);
+      speak(val);
+      showToast("🎉 Exit ticket completed!");
+      input.value = "";
+    }
+
+    // Builder & File Parser
+    function setupDropzone() {
+      const dz = document.getElementById("fileDropzone");
+      if (!dz) return;
+      dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("dragover"); });
+      dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+      dz.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dz.classList.remove("dragover");
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) processUploadedFile(e.dataTransfer.files[0]);
+      });
+    }
+
+    function handleFileSelect(e) {
+      if (e.target.files && e.target.files[0]) processUploadedFile(e.target.files[0]);
+    }
+
+    async function processUploadedFile(file) {
+      const status = document.getElementById("builderStatusText");
+      const textarea = document.getElementById("rawSourceTextarea");
+      const name = file.name.toLowerCase();
+      status.textContent = `⏳ Parsing ${file.name}...`;
+
+      try {
+        if (name.endsWith(".txt") || name.endsWith(".md")) {
+          textarea.value = await file.text();
+          status.textContent = `✅ Extracted ${file.name}. Click Generate Classroom below!`;
+        } else if (name.endsWith(".docx")) {
+          const arrayBuffer = await file.arrayBuffer();
+          const result = await mammoth.extractRawText({ arrayBuffer });
+          textarea.value = result.value;
+          status.textContent = `✅ Parsed Word file ${file.name}. Click Generate Classroom below!`;
+        } else if (name.endsWith(".pdf")) {
+          const arrayBuffer = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          let fullText = "";
+          for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+            const page = await pdf.getPage(pageNum);
+            const content = await page.getTextContent();
+            fullText += `--- Page ${pageNum} ---\n` + content.items.map(item => item.str).join(" ") + "\n\n";
+          }
+          textarea.value = fullText.trim();
+          status.textContent = `✅ Parsed PDF (${pdf.numPages} pages). Click Generate Classroom below!`;
+        } else {
+          showToast("Please upload .pdf, .docx, or .txt");
+        }
+      } catch (err) {
+        status.textContent = `❌ Parse error: ${err.message}`;
+        showToast("File parse failed; paste text directly instead");
+      }
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById("geminiApiKeyInput").value.trim();
+      if (val) {
+        localStorage.setItem("gemini_mandarin_api_key", val);
+        showToast("🔑 API Key saved locally");
+      }
+    }
+
+    async function translateLessonWithAI() {
+      const apiKey = (document.getElementById("geminiApiKeyInput").value || localStorage.getItem("gemini_mandarin_api_key") || "").trim();
+      if (!apiKey) {
+        showToast("Enter your Gemini API Key in Import Lesson to translate custom lessons!");
+        return;
+      }
+      const btn = document.getElementById("aiTranslateBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Translating...";
+      try {
+        const payload = {
+          vocab: currentLesson.vocab.map(v => ({ word: v.word, en: v.en })),
+          lessonText: (currentLesson.lessonText || []).map(l => ({ hanzi: l.hanzi, en: l.en })),
+          grammarMeanings: (currentLesson.grammar?.questions || []).map(q => q.meaning || q.answer)
+        };
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              role: "user",
+              parts: [{ text: `Translate these Chinese vocabulary words, dialogue lines, and grammar sentence meanings into target language "${targetLang}". Return pure JSON only: {"vocabTrans":["..."],"lineTrans":["..."],"grammarTrans":["..."]}\n\n${JSON.stringify(payload)}` }]
+            }],
+            generationConfig: { responseMimeType: "application/json", temperature: 0.3 }
+          })
+        });
+        const data = await resp.json();
+        const parsed = JSON.parse(data.candidates[0].content.parts[0].text);
+        if (Array.isArray(parsed.vocabTrans)) {
+          currentLesson.vocab.forEach((v, idx) => {
+            v.translations = v.translations || {};
+            if (parsed.vocabTrans[idx]) v.translations[targetLang] = parsed.vocabTrans[idx];
+          });
+        }
+        if (Array.isArray(parsed.lineTrans)) {
+          (currentLesson.lessonText || []).forEach((l, idx) => {
+            l.translations = l.translations || {};
+            if (parsed.lineTrans[idx]) l.translations[targetLang] = parsed.lineTrans[idx];
+          });
+        }
+        if (Array.isArray(parsed.grammarTrans)) {
+          (currentLesson.grammar?.questions || []).forEach((q, idx) => {
+            q.translations = q.translations || {};
+            if (parsed.grammarTrans[idx]) q.translations[targetLang] = parsed.grammarTrans[idx];
+          });
+        }
+        renderAllModules();
+        showToast(`✅ Translated to ${targetLang.toUpperCase()}!`);
+      } catch (err) {
+        showToast(`Translation error: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🌐 AI Translate / 翻译本课";
+      }
+    }
+
+    async function generateLessonWithAI() {
+      const apiKey = document.getElementById("geminiApiKeyInput").value.trim();
+      const sourceText = document.getElementById("rawSourceTextarea").value.trim();
+      const persona = document.getElementById("studentPersonaSelect").value;
+      const btn = document.getElementById("generateLessonBtn");
+      const status = document.getElementById("builderStatusText");
+
+      if (!apiKey) {
+        showToast("Please enter your Gemini API Key first!");
+        document.getElementById("geminiApiKeyInput").focus();
+        return;
+      }
+      if (!sourceText) {
+        showToast("Please upload a file or paste lesson content first!");
+        return;
+      }
+
+      saveApiKey();
+      btn.disabled = true;
+      btn.textContent = "⏳ Generating interactive 6-module lesson...";
+      status.textContent = "Calling Gemini to build LEGO breakdowns, word-order drills, and lesson modules...";
+
+      const systemPrompt = `You are an expert Chinese language teacher creating an interactive online classroom for foreign students (${persona}).
+Ensure pattern transformation items (transforms) have semantically equivalent base and answer sentences (e.g., do not rewrite a specific demonstrative '这件衣服' into an indefinite universal negation '一件衣服也不……').
+Return strictly valid JSON (no markdown code fences) with fields:
+lessonTitle, targetStudentProfile,
+vocab: [{ word, pinyin, en, tipZh, tipEn, collocations: [], chars: [{ char, bricks: [{ part, py, label, color }] }] }],
+lessonText: [{ speaker, role, pinyin, hanzi, en }],
+comprehensionQuestions: [{ q, qPy, qEn, ans }],
+matchPairs: [{ id, parts: [{ part, py }], target }],
+spotDiffs: [{ prompt, options: [], answer }],
+wordCompounds: [{ char, pinyin, words: [] }],
+grammar: {
+  title,
+  formulas: [],
+  questions: [{ tag, prompt, meaning, hint, tiles: [], answer }],
+  wordBankFill: { bank: [], items: [{ before, after, answer }] },
+  transforms: [{ base, rule, answer }]
+},
+chat: { sceneTitle, exitKeywords: [], messages: [{ sender, name, text }] }`;
+
+      try {
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: "user", parts: [{ text: `Create a structured Chinese lesson JSON from:\n\n${sourceText}` }] }],
+            generationConfig: { responseMimeType: "application/json", temperature: 0.65 }
+          })
+        });
+
+        if (!response.ok) {
+          const errData = await response.json().catch(() => ({}));
+          throw new Error(errData.error?.message || `HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        const rawJson = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        const parsedLesson = JSON.parse(rawJson);
+
+        currentLesson = parsedLesson;
+        document.getElementById("presetBtn4").classList.remove("active");
+        document.getElementById("presetBtn5").classList.remove("active");
+        renderAllModules();
+        switchTab("flashcards");
+        status.textContent = `✅ Ready! "${currentLesson.lessonTitle}" is loaded across all modules.`;
+        showToast("🎉 Lesson generated!");
+      } catch (err) {
+        status.textContent = `❌ Error: ${err.message}`;
+        showToast(`Generation failed: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 一键生成六模块互动课堂 · Generate Classroom";
+      }
+    }
+
+    function exportStandaloneHTML() {
+      const clonedDoc = document.documentElement.cloneNode(true);
+      const keyInput = clonedDoc.querySelector("#geminiApiKeyInput");
+      if (keyInput) keyInput.setAttribute("value", "");
+
+      const scripts = clonedDoc.querySelectorAll("script");
+      const mainScript = scripts[scripts.length - 1];
+      if (mainScript) {
+        const serializedLesson = JSON.stringify(currentLesson);
+        mainScript.textContent = mainScript.textContent.replace(
+          /let currentLesson = JSON\.parse\(JSON\.stringify\(PRESET_LESSONS\.lesson4\)\);/,
+          `let currentLesson = ${serializedLesson};`
+        );
+      }
+
+      const finalHtml = "<!DOCTYPE html>\n" + clonedDoc.outerHTML;
+      const blob = new Blob([finalHtml], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const safeTitle = (currentLesson.lessonTitle || "Chinese_Lesson").replace(/[\\/:*?"<>|\s]+/g, "_");
+      a.href = url;
+      a.download = `${safeTitle}_Interactive_Lesson.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`💾 Exported: ${safeTitle}_Interactive_Lesson.html`);
+    }
+
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function escapeQuotes(str) {
+      return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+  </script>
+</body>
+</html>
