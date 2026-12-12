@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Mandarin Online Classroom · 识字与语序强化互动课堂</title>
+  <title>HSK学习</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <style>
@@ -54,8 +54,8 @@
 
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-badge { background: rgba(255, 255, 255, 0.22); border-radius: 12px; padding: 6px 11px; font-size: 20px; }
-    .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: 0.4px; }
-    .brand p { font-size: 12px; opacity: 0.92; }
+    .brand h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.4px; }
+    .brand p { font-size: 12.5px; opacity: 0.92; margin-top: 2px; }
 
     .controls-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
@@ -106,13 +106,14 @@
 
     .btn-preset:hover, .btn-preset.active { background: #fff; color: var(--primary-dark); }
 
-    .btn-script-toggle {
+    .btn-script-toggle, .btn-speech-toggle {
       background: rgba(255, 255, 255, 0.22);
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.35);
     }
 
     .btn-script-toggle.trad { background: #a5f3fc; color: #0f172a; border-color: #67e8f9; }
+    .btn-speech-toggle.muted { background: rgba(15, 23, 42, 0.45); color: #fecaca; border-color: rgba(254, 202, 202, 0.5); }
 
     .btn-export {
       background: #fde047;
@@ -231,6 +232,24 @@
     .pill-toggle.off { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
     .pill-toggle.active-mode { background: #eef2ff; color: var(--primary-dark); border-color: var(--primary); }
 
+    ruby.py-ruby {
+      ruby-align: center;
+      ruby-position: over;
+      margin: 0 0.04em;
+    }
+
+    ruby.py-ruby rt {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.44em;
+      font-weight: 700;
+      color: var(--primary-dark);
+      letter-spacing: 0;
+      line-height: 1.25;
+      padding: 0 1px;
+    }
+
+    .hide-ruby ruby.py-ruby rt { visibility: hidden; }
+
     /* 1. Flashcards */
     .cards-grid {
       display: grid;
@@ -266,14 +285,15 @@
       border: none;
       background: #eef2ff;
       color: var(--primary-dark);
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       cursor: pointer;
       font-size: 15px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
       transition: transform 0.15s, background 0.15s;
     }
 
@@ -284,9 +304,7 @@
     .hide-pinyin .fc-pinyin { visibility: hidden; }
     .hide-en .fc-en { visibility: hidden; }
 
-    /* =========================================================
-       FULL-SCREEN LEGO MODAL
-       ========================================================= */
+    /* FULL-SCREEN LEGO MODAL */
     .lego-modal-overlay {
       position: fixed;
       inset: 0;
@@ -422,6 +440,22 @@
       min-height: 220px;
       height: 100%;
       overflow: hidden;
+    }
+
+    .lego-no-split-card {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 22px;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-height: 200px;
+      height: 100%;
+      text-align: center;
+      color: #475569;
     }
 
     .lego-assembly-row {
@@ -607,71 +641,178 @@
       z-index: 2;
     }
 
-    /* 2. Text Study */
-    .text-study-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; align-items: start; }
-    @media (max-width: 960px) { .text-study-grid { grid-template-columns: 1fr; } }
+    /* FULL-SCREEN MODALS FOR TEXT STUDY & DIALOGUE PRACTICE */
+    .full-stage-modal {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #ffffff;
+      z-index: 950;
+      display: none;
+      overflow: hidden;
+    }
+
+    .full-stage-modal.open { display: flex; flex-direction: column; }
+
+    .full-stage-box {
+      width: 100vw;
+      height: 100vh;
+      background: #f8fafc;
+      padding: 16px 28px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow: hidden;
+    }
+
+    .full-stage-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #ffffff;
+      padding: 12px 18px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .full-stage-body {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      overflow: hidden;
+    }
+
+    .full-stage-body.with-questions {
+      grid-template-columns: 1.25fr 0.85fr;
+    }
+
+    @media (max-width: 960px) {
+      .full-stage-body.with-questions {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+      }
+    }
 
     .text-card {
       background: #fff;
       border-radius: 20px;
       border: 1.5px solid var(--border);
-      padding: 20px;
+      padding: 20px 22px;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      height: 100%;
     }
 
-    .text-line-list { display: flex; flex-direction: column; gap: 12px; }
+    .text-line-list {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      padding-right: 6px;
+      scroll-behavior: smooth;
+    }
+
+    .text-line-list::-webkit-scrollbar,
+    .comp-q-list::-webkit-scrollbar { width: 7px; }
+    .text-line-list::-webkit-scrollbar-thumb,
+    .comp-q-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
 
     .text-line-item {
       border: 1.5px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 13px 16px;
+      border-radius: 18px;
+      padding: 16px 18px;
       background: #f8fafc;
       transition: all 0.2s;
       display: flex;
-      align-items: flex-start;
-      gap: 12px;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
     }
 
-    .text-line-item.speaking { border-color: var(--primary); background: #eef2ff; box-shadow: 0 4px 14px rgba(99, 102, 241, 0.15); }
-    .speaker-pill { background: #e0e7ff; color: #3730a3; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; margin-top: 4px; }
+    .text-line-item.role-b {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+
+    .text-line-item.speaking { border-color: var(--primary); background: #eef2ff; box-shadow: 0 4px 14px rgba(99, 102, 241, 0.16); }
+    .speaker-pill { background: #e0e7ff; color: #3730a3; font-size: 13.5px; font-weight: 700; padding: 5px 12px; border-radius: 999px; white-space: nowrap; }
     .speaker-pill.alt { background: #fce7f3; color: #9d174d; }
     .line-body { flex: 1; }
-    .line-pinyin { font-size: 14px; color: var(--primary-dark); font-weight: 600; margin-bottom: 3px; }
-    .line-hanzi { font-family: var(--kaiti); font-size: 24px; line-height: 1.45; color: #0f172a; font-weight: 600; }
+    .line-hanzi { font-family: var(--kaiti); font-size: clamp(30px, 2.8vw, 40px); line-height: 1.55; color: #0f172a; font-weight: 700; }
 
     .vocab-highlight {
       color: #4f46e5;
       background: #eef2ff;
-      border-bottom: 2px dashed #6366f1;
+      border-bottom: 2.5px dashed #6366f1;
       padding: 0 3px;
-      border-radius: 5px;
+      border-radius: 6px;
       cursor: pointer;
     }
 
     .vocab-highlight:hover { background: #6366f1; color: #fff; }
-    .line-en { font-size: 13.5px; color: #64748b; margin-top: 4px; }
-    .hide-text-py .line-pinyin { display: none; }
+    .vocab-highlight:hover rt { color: #fff !important; }
+
+    .line-en { font-size: 16.5px; color: #475569; font-weight: 500; margin-top: 6px; line-height: 1.45; }
     .hide-text-en .line-en { display: none; }
 
-    .comp-q-list { display: flex; flex-direction: column; gap: 12px; }
-    .comp-q-card { border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 14px 16px; background: #f8fafc; }
-    .comp-q-title { font-size: 16px; font-weight: 700; color: #1e293b; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .comp-q-py { font-size: 13px; color: #64748b; margin-top: 2px; }
-    .comp-q-en { font-size: 13px; color: #475569; margin-top: 2px; font-style: italic; }
+    .side-drawer-pane { display: none; }
+    .full-stage-body.with-questions .side-drawer-pane { display: flex; }
+
+    .comp-q-list {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .comp-q-card { border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 16px 18px; background: #f8fafc; flex-shrink: 0; }
+    .comp-q-title { font-size: 18px; font-weight: 700; color: #1e293b; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .comp-q-py { font-size: 14px; color: #64748b; margin-top: 3px; }
+    .comp-q-en { font-size: 14px; color: #475569; margin-top: 3px; font-style: italic; }
 
     .comp-ans-box {
       margin-top: 10px;
-      padding: 10px 14px;
+      padding: 12px 14px;
       border-radius: 12px;
       background: #ecfdf5;
       border: 1.5px solid #6ee7b7;
       color: #065f46;
-      font-size: 15px;
-      font-weight: 600;
+      font-size: 16.5px;
+      font-weight: 700;
       display: none;
     }
 
     .comp-ans-box.revealed { display: block; animation: fadeIn 0.2s ease; }
+
+    .text-line-item.masked-row .chat-line-body-content { display: none; }
+    .chat-mask-placeholder {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .text-line-item.masked-row .chat-mask-placeholder { display: inline-block; }
+
+    .exit-inner { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; padding-right: 4px; }
+    .kw-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .kw-chip { background: #fef3c7; border: 1.5px solid #f59e0b; color: #92400e; padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; cursor: pointer; }
 
     /* SVG Connection Line Animations */
     .connect-arena { position: relative; margin-top: 14px; }
@@ -907,7 +1048,7 @@
 
     .compound-chip:hover { border-color: var(--primary); background: #eef2ff; }
 
-    /* 4. Standalone Chinese-English Matching Module */
+    /* 4. Standalone Matching Module */
     .enzh-match-card {
       position: relative;
       background: #fff;
@@ -1182,76 +1323,7 @@
 
     .transform-answer-banner.revealed { display: block; animation: fadeIn 0.2s ease; }
 
-    /* 6. Chat */
-    .chat-layout { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 20px; }
-    @media (max-width: 900px) { .chat-layout { grid-template-columns: 1fr; } }
-
-    .phone-frame {
-      background: #efeae2;
-      border-radius: 24px;
-      border: 4px solid #1e293b;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
-    }
-
-    .phone-header {
-      background: #075e54;
-      color: #fff;
-      padding: 13px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      font-size: 15px;
-    }
-
-    .chat-messages { padding: 16px; display: flex; flex-direction: column; gap: 12px; max-height: 460px; overflow-y: auto; }
-    .chat-row { display: flex; flex-direction: column; max-width: 82%; }
-    .chat-row.A { align-self: flex-start; }
-    .chat-row.B { align-self: flex-end; }
-    .chat-sender { font-size: 12px; color: #475569; margin-bottom: 3px; font-weight: 600; }
-    .chat-row.B .chat-sender { text-align: right; }
-
-    .chat-bubble {
-      padding: 11px 15px;
-      border-radius: 16px;
-      font-size: 17px;
-      line-height: 1.48;
-      cursor: pointer;
-      position: relative;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
-    }
-
-    .chat-row.A .chat-bubble { background: #fff; border-top-left-radius: 4px; }
-    .chat-row.B .chat-bubble { background: #dcf8c6; border-top-right-radius: 4px; }
-    .chat-bubble.masked { background: #cbd5e1 !important; color: transparent !important; user-select: none; }
-
-    .chat-bubble.masked::after {
-      content: "🙈 Tap to reveal & listen / 点击揭晓并朗读";
-      color: #334155;
-      font-size: 12.5px;
-      font-weight: 700;
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 8px;
-    }
-
-    .chat-bubble.active-speaking { outline: 3px solid #f59e0b; }
-    .chat-trans { font-size: 12.5px; color: #64748b; margin-top: 4px; padding: 0 4px; }
-    .chat-row.B .chat-trans { text-align: right; }
-
-    .exit-card { background: #fff; border-radius: 20px; border: 1.5px solid var(--border); padding: 20px; display: flex; flex-direction: column; gap: 12px; }
-    .kw-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-    .kw-chip { background: #fef3c7; border: 1.5px solid #f59e0b; color: #92400e; padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; cursor: pointer; }
-
-    /* =========================================================
-       BUILDER + SCREENSHOT PASTE & IMAGE UPLOAD
-       ========================================================= */
+    /* BUILDER + SCREENSHOT PASTE & IMAGE UPLOAD */
     .builder-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 20px; }
     @media (max-width: 900px) { .builder-grid { grid-template-columns: 1fr; } }
     .builder-card { background: #fff; border-radius: 20px; border: 1.5px solid var(--border); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
@@ -1384,46 +1456,56 @@
       <div class="brand">
         <div class="brand-badge">🧱</div>
         <div>
-          <h1 id="headerLessonTitle">第4课：去草原还是去海边 · Grassland or Seaside?</h1>
-          <p id="headerStudentTag">13岁女生 · Online Chinese Class</p>
+          <h1 id="headerLessonTitle">HSK学习</h1>
+          <p id="headerSubtitle">第4课：去草原还是去海边 · Grassland or Seaside?</p>
         </div>
       </div>
 
       <div class="controls-bar">
-        <button class="top-btn btn-preset active" id="presetBtn4" onclick="loadPresetLesson('lesson4')">📚 L4 草原·海边</button>
-        <button class="top-btn btn-preset" id="presetBtn5" onclick="loadPresetLesson('lesson5')">⛺ L5 周末·露营</button>
+        <button class="top-btn btn-preset active" id="presetBtn4" onclick="loadPresetLesson('lesson4')">📚 第4课</button>
+        <button class="top-btn btn-preset" id="presetBtn5" onclick="loadPresetLesson('lesson5')">⛺ 第5课</button>
 
-        <button class="top-btn btn-script-toggle" id="scriptToggleBtn" onclick="toggleScriptMode()" title="Switch Simplified / Traditional Chinese">🈶 繁简：简体 (Simp)</button>
+        <button class="top-btn btn-script-toggle" id="scriptToggleBtn" onclick="toggleScriptMode()" title="切换简繁体">🈶 繁简：简体</button>
 
-        <select class="lang-select" id="targetLangSelect" onchange="changeTargetLang(this.value)" title="Select student's native language">
-          <option value="en">🌐 English (EN)</option>
-          <option value="fr">🌐 Français (FR)</option>
-          <option value="vi">🌐 Tiếng Việt (VI)</option>
-          <option value="es">🌐 Español (ES)</option>
-          <option value="ja">🌐 日本語 (JA)</option>
-          <option value="ko">🌐 한국어 (KO)</option>
+        <button class="top-btn btn-speech-toggle" id="speechToggleBtn" onclick="toggleSpeechEnabled()" title="朗读开关">🔊 朗读：开</button>
+
+        <select class="lang-select" id="targetLangSelect" onchange="changeTargetLang(this.value)" title="选择翻译语言">
+          <option value="en">🌐 内置英文 (English)</option>
+          <option value="it">🌐 意大利语 (Italiano)</option>
+          <option value="pl">🌐 波兰语 (Polski)</option>
+          <option value="de">🌐 德语 (Deutsch)</option>
+          <option value="th">🌐 泰语 (ภาษาไทย)</option>
+          <option value="id">🌐 印尼语 (Bahasa Indonesia)</option>
+          <option value="uk">🌐 乌克兰语 (Українська)</option>
+          <option value="kk">🌐 哈萨克语 (Қазақ тілі)</option>
+          <option value="ru">🌐 俄语 (Русский)</option>
+          <option value="fr">🌐 法语 (Français)</option>
+          <option value="vi">🌐 越南语 (Tiếng Việt)</option>
+          <option value="es">🌐 西班牙语 (Español)</option>
+          <option value="ja">🌐 日语 (日本語)</option>
+          <option value="ko">🌐 韩语 (한국어)</option>
         </select>
 
-        <div class="speed-control" title="Adjust Mandarin listening speed / 调节语速">
+        <div class="speed-control" title="调节朗读语速">
           <span>🐢</span>
           <input type="range" id="rateSlider" min="0.5" max="1.0" step="0.05" value="0.65" oninput="updateRateLabel()" />
           <span id="rateLabel">0.65x</span>
         </div>
 
-        <button class="top-btn btn-export" onclick="exportStandaloneHTML()">💾 Export HTML / 导出课件</button>
+        <button class="top-btn btn-export" onclick="exportStandaloneHTML()">💾 导出课件</button>
       </div>
     </div>
   </header>
 
   <div class="nav-wrap">
     <nav class="nav-tabs">
-      <button class="tab-btn active" data-tab="flashcards" onclick="switchTab('flashcards')">1. 生词闪卡 · Vocab</button>
-      <button class="tab-btn" data-tab="textstudy" onclick="switchTab('textstudy')">2. 课文学习 · Dialogue</button>
-      <button class="tab-btn" data-tab="chargames" onclick="switchTab('chargames')">3. 汉字记字 · Characters</button>
-      <button class="tab-btn" data-tab="enzhmatch" onclick="switchTab('enzhmatch')">4. 中英匹配 · Match</button>
-      <button class="tab-btn" data-tab="grammar" onclick="switchTab('grammar')">5. 语序与语法 · Word Order</button>
-      <button class="tab-btn" data-tab="chat" onclick="switchTab('chat')">6. 闺蜜聊天 · Role-Play</button>
-      <button class="tab-btn builder-tab" data-tab="builder" onclick="switchTab('builder')">✨ 备课导入 · Import Lesson</button>
+      <button class="tab-btn active" data-tab="flashcards" onclick="switchTab('flashcards')">1. 生词闪卡</button>
+      <button class="tab-btn" data-tab="textstudy" onclick="openTextStudyModal()">2. 课文学习</button>
+      <button class="tab-btn" data-tab="chargames" onclick="switchTab('chargames')">3. 汉字记字</button>
+      <button class="tab-btn" data-tab="enzhmatch" onclick="switchTab('enzhmatch')">4. 词义匹配</button>
+      <button class="tab-btn" data-tab="grammar" onclick="switchTab('grammar')">5. 语序与语法</button>
+      <button class="tab-btn" data-tab="chat" onclick="openChatModal()">6. 对话练习</button>
+      <button class="tab-btn builder-tab" data-tab="builder" onclick="switchTab('builder')">✨ 备课导入</button>
     </nav>
   </div>
 
@@ -1432,39 +1514,22 @@
     <section id="panel-flashcards" class="panel active">
       <div class="section-toolbar">
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button class="pill-toggle" id="togglePinyinBtn" onclick="toggleCardDisplay('pinyin')">👁️ 拼音 Pinyin</button>
-          <button class="pill-toggle" id="toggleEnBtn" onclick="toggleCardDisplay('trans')">👁️ 译文 Meaning</button>
-          <button class="pill-toggle" id="aiTranslateBtn" onclick="translateLessonWithAI()">🌐 AI Translate / 翻译本课</button>
+          <button class="pill-toggle" id="togglePinyinBtn" onclick="toggleCardDisplay('pinyin')">👁️ 拼音</button>
+          <button class="pill-toggle" id="toggleEnBtn" onclick="toggleCardDisplay('trans')">👁️ 译文</button>
+          <button class="pill-toggle" id="aiTranslateBtn" onclick="translateCurrentLessonToSelectedLang()">🌐 按所选语言翻译</button>
         </div>
       </div>
       <div id="cardsGrid" class="cards-grid"></div>
     </section>
 
-    <!-- 2. TEXT STUDY -->
+    <!-- 2. TEXT STUDY PLACEHOLDER PANEL -->
     <section id="panel-textstudy" class="panel">
       <div class="section-toolbar">
         <div class="toolbar-guide">
-          📖 课文逐句精读：点击句子慢速跟读，点击紫色生词直接看乐高拆字
-          <span class="toolbar-sub-en">Tap any line to listen & shadow; tap purple highlighted words to open their LEGO breakdown.</span>
+          📖 课文学习已设为全屏大窗口模式
+          <span class="toolbar-sub-en">点击下方按钮打开全屏课文窗口</span>
         </div>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button class="pill-toggle" id="toggleTextPyBtn" onclick="toggleTextDisplay('py')">👁️ 拼音 Pinyin</button>
-          <button class="pill-toggle" id="toggleTextEnBtn" onclick="toggleTextDisplay('trans')">👁️ 翻译 Translation</button>
-          <button class="primary-btn" id="playFullTextBtn" onclick="playFullLessonText()">▶ 朗读全文 Play All</button>
-        </div>
-      </div>
-
-      <div class="text-study-grid">
-        <div class="text-card">
-          <h3 style="font-size: 17px; margin-bottom: 12px; color: #312e81;">🗣️ 课文原对话 · Lesson Dialogue</h3>
-          <div id="lessonTextList" class="text-line-list"></div>
-        </div>
-
-        <div class="text-card">
-          <h3 style="font-size: 17px; margin-bottom: 6px; color: #065f46;">❓ 课后理解问答 · Comprehension Q&A</h3>
-          <p style="font-size: 13px; color: #64748b; margin-bottom: 14px;">Answer together in class, then tap "揭晓答案 / Reveal Answer" to check.</p>
-          <div id="lessonQuestionsList" class="comp-q-list"></div>
-        </div>
+        <button class="primary-btn" onclick="openTextStudyModal()">📖 打开全屏课文学习</button>
       </div>
     </section>
 
@@ -1473,10 +1538,10 @@
       <div class="game-grid-2">
         <div class="game-box">
           <h3>
-            <span>🧱 乐高积木拆字配对 · LEGO Radicals</span>
-            <button class="pill-toggle" onclick="resetMatchGame()">🔄 洗牌 Shuffle</button>
+            <span>🧱 部件拼字配对</span>
+            <button class="pill-toggle" onclick="resetMatchGame()">🔄 洗牌</button>
           </h3>
-          <p style="font-size: 13px; color: #64748b;">Tap a LEGO brick pair on the left, then tap its matching Chinese character on the right.</p>
+          <p style="font-size: 13px; color: #64748b;">先点左侧部件组合，再点右侧对应汉字。</p>
           <div id="matchArena" class="connect-arena">
             <svg id="matchSvgLayer" class="connect-svg-layer"></svg>
             <div class="match-columns">
@@ -1488,33 +1553,33 @@
 
         <div class="game-box">
           <h3>
-            <span>👀 火眼金睛·形近字语境选字 · Spot the Character</span>
-            <span id="spotScoreBadge" style="font-size: 13px; color: var(--primary-dark);">Tap right word</span>
+            <span>👀 形近字辨析</span>
+            <span id="spotScoreBadge" style="font-size: 13px; color: var(--primary-dark);">点击选字</span>
           </h3>
-          <p style="font-size: 13px; color: #64748b;">Choose the right character in context so you never confuse similar strokes.</p>
+          <p style="font-size: 13px; color: #64748b;">根据提示选择正确的汉字。</p>
           <div id="spotGamesList"></div>
         </div>
       </div>
 
       <div class="game-box" style="margin-top: 20px;">
         <h3>
-          <span>🌱 以字带词·单字组词拓展 · Word Formation (Tap to Listen)</span>
-          <span style="font-size: 13px; color: #64748b;">记忆一个单字最好的方式是记住它的高频词组</span>
+          <span>🌱 单字组词拓展</span>
+          <span style="font-size: 13px; color: #64748b;">点击词组可朗读</span>
         </h3>
         <div id="wordCompoundsList" class="compound-grid"></div>
       </div>
     </section>
 
-    <!-- 4. STANDALONE CHINESE-ENGLISH MATCHING MODULE -->
+    <!-- 4. STANDALONE MATCHING MODULE -->
     <section id="panel-enzhmatch" class="panel">
       <div class="section-toolbar">
         <div class="toolbar-guide">
-          🔤 中英词义匹配题：先点左侧释义，再点右侧中文词（连线动画自动飞入）
-          <span class="toolbar-sub-en">Match each meaning on the left with the Chinese word on the right; tapping Chinese plays audio.</span>
+          🔤 词义匹配题：先点左侧释义，再点右侧中文词
+          <span class="toolbar-sub-en">内置英文；选择其他语言后结合 API Key 自动翻译</span>
         </div>
         <div style="display: flex; gap: 8px; align-items: center;">
-          <span id="enzhProgressBadge" style="font-size: 13px; font-weight: 700; color: var(--primary-dark);">Matched 0 / 0</span>
-          <button class="pill-toggle" onclick="resetEnZhMatch()">🔄 洗牌 Shuffle</button>
+          <span id="enzhProgressBadge" style="font-size: 13px; font-weight: 700; color: var(--primary-dark);">0 / 0</span>
+          <button class="pill-toggle" onclick="resetEnZhMatch()">🔄 洗牌</button>
         </div>
       </div>
 
@@ -1543,7 +1608,7 @@
       <div id="grammarStage1" class="grammar-card">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
           <span id="grammarProgressCounter" style="font-size: 15px; font-weight: 700; color: #64748b;">1 / 6</span>
-          <button class="pill-toggle" onclick="toggleGrammarHint()">💡 语序提示 Hint</button>
+          <button class="pill-toggle" onclick="toggleGrammarHint()">💡 语序提示</button>
         </div>
 
         <div id="grammarPromptText" class="grammar-stage1-prompt"></div>
@@ -1554,10 +1619,10 @@
         <div id="grammarWordBank" class="word-bank"></div>
 
         <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-          <button class="primary-btn" style="font-size: 15px; padding: 11px 20px;" onclick="checkGrammarAnswer()">✅ 检查语序并朗读 Check & Speak</button>
-          <button class="secondary-btn" onclick="resetCurrentGrammar()">↩️ 重排 Reset</button>
-          <button class="secondary-btn" onclick="prevGrammarQuestion()">⬅️ 上一题 Prev</button>
-          <button class="secondary-btn" onclick="nextGrammarQuestion()">➡️ 下一题 Next</button>
+          <button class="primary-btn" style="font-size: 15px; padding: 11px 20px;" onclick="checkGrammarAnswer()">✅ 检查语序</button>
+          <button class="secondary-btn" onclick="resetCurrentGrammar()">↩️ 重排</button>
+          <button class="secondary-btn" onclick="prevGrammarQuestion()">⬅️ 上一题</button>
+          <button class="secondary-btn" onclick="nextGrammarQuestion()">➡️ 下一题</button>
         </div>
 
         <div id="grammarFeedbackBox" class="grammar-feedback-box"></div>
@@ -1569,8 +1634,8 @@
         <div id="wordBankFillFocusBox" class="focus-stage-box"></div>
 
         <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-          <button class="secondary-btn" onclick="navFillQuestion(-1)">⬅️ 上一题 Prev</button>
-          <button class="primary-btn" style="font-size: 15px; padding: 11px 20px;" onclick="navFillQuestion(1)">下一题 Next ➡️</button>
+          <button class="secondary-btn" onclick="navFillQuestion(-1)">⬅️ 上一题</button>
+          <button class="primary-btn" style="font-size: 15px; padding: 11px 20px;" onclick="navFillQuestion(1)">下一题 ➡️</button>
         </div>
       </div>
 
@@ -1578,82 +1643,62 @@
         <div id="transformFocusBox" class="focus-stage-box"></div>
 
         <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
-          <button class="primary-btn" style="font-size: 16px; padding: 12px 22px;" onclick="revealCurrentTransform()">👁️ 揭晓改写句并朗读 Reveal & Speak</button>
-          <button class="secondary-btn" onclick="navTransformQuestion(-1)">⬅️ 上一题 Prev</button>
-          <button class="secondary-btn" onclick="navTransformQuestion(1)">下一题 Next ➡️</button>
+          <button class="primary-btn" style="font-size: 16px; padding: 12px 22px;" onclick="revealCurrentTransform()">👁️ 揭晓改写句</button>
+          <button class="secondary-btn" onclick="navTransformQuestion(-1)">⬅️ 上一题</button>
+          <button class="secondary-btn" onclick="navTransformQuestion(1)">下一题 ➡️</button>
         </div>
       </div>
     </section>
 
-    <!-- 6. CHAT -->
+    <!-- 6. DIALOGUE PRACTICE PLACEHOLDER PANEL -->
     <section id="panel-chat" class="panel">
       <div class="section-toolbar">
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button class="pill-toggle active-mode" id="maskNoneBtn" onclick="setChatMask('none')">👁️ 全部显示 Show All</button>
-          <button class="pill-toggle" id="maskABtn" onclick="setChatMask('A')">🙈 遮住 A Hide A</button>
-          <button class="pill-toggle" id="maskBBtn" onclick="setChatMask('B')">🙈 遮住 B Hide B</button>
+        <div class="toolbar-guide">
+          💬 对话练习已设为全屏大窗口模式
+          <span class="toolbar-sub-en">点击下方按钮打开全屏对话练习窗口</span>
         </div>
-        <button class="primary-btn" onclick="playAllChat()">▶ 连续播放 Play Dialogue</button>
-      </div>
-
-      <div class="chat-layout">
-        <div class="phone-frame">
-          <div class="phone-header">
-            <span id="chatSceneHeader">💬 实战聊天 Role-Play Chat</span>
-            <span style="font-size: 12px; opacity: 0.88;">Tap bubble to listen</span>
-          </div>
-          <div id="chatMessagesBox" class="chat-messages"></div>
-        </div>
-
-        <div class="exit-card">
-          <h3 style="font-size: 17px; color: #be185d;">🏁 下课前 1 分钟通关 · Exit Ticket</h3>
-          <p id="exitGuideText" style="font-size: 13.5px; color: #475569; line-height: 1.5;"></p>
-          <div id="exitKeywordsBox" class="kw-chips"></div>
-          <textarea id="exitTicketInput" class="form-textarea" style="min-height: 100px;" placeholder="Type or note student's sentence here, e.g.: 这个假期我一点儿也不想在家写作业，去露营是个好主意！"></textarea>
-          <button class="primary-btn" onclick="submitExitTicket()">🎉 朗读并打卡 Speak & Check In</button>
-          <div id="exitTicketWall" style="display: flex; flex-direction: column; gap: 8px;"></div>
-        </div>
+        <button class="primary-btn" onclick="openChatModal()">💬 打开全屏对话练习</button>
       </div>
     </section>
 
-    <!-- BUILDER (WITH SCREENSHOT PASTE & IMAGE UPLOAD) -->
+    <!-- BUILDER -->
     <section id="panel-builder" class="panel">
       <div class="builder-grid">
         <div class="builder-card">
-          <h3 style="font-size: 18px; color: #312e81;">📂 1. 上传文件 / 截图识图 · Upload & Screenshots</h3>
+          <h3 style="font-size: 18px; color: #312e81;">📂 1. 上传文件 / 截图识图</h3>
 
           <div id="fileDropzone" class="dropzone" onclick="document.getElementById('fileInput').click()">
             <div style="font-size: 30px; margin-bottom: 6px;">📄 🖼️</div>
-            <div style="font-weight: 700; font-size: 15px; color: #3730a3;">点击上传文档或图片（支持 PDF / Word / TXT / PNG / JPG）</div>
-            <div style="font-size: 12.5px; color: #64748b; margin-top: 4px;">也可以在右侧框内直接按 <b>Ctrl+V</b> 粘贴 PDF 截图！</div>
+            <div style="font-weight: 700; font-size: 15px; color: #3730a3;">点击上传文档或图片（PDF / Word / TXT / PNG / JPG）</div>
+            <div style="font-size: 12.5px; color: #64748b; margin-top: 4px;">也可在右侧框内直接按 <b>Ctrl+V</b> 粘贴截图</div>
             <input type="file" id="fileInput" accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.webp" multiple style="display: none;" onchange="handleFileSelect(event)" />
           </div>
 
           <div class="shot-bar" id="screenshotDropzone">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
-              <span style="font-size: 13px; font-weight: 700; color: #6b21a8;">📸 已添加的 PDF 截图（<span id="shotCountText">0</span> 张）</span>
+              <span style="font-size: 13px; font-weight: 700; color: #6b21a8;">📸 已添加截图（<span id="shotCountText">0</span> 张）</span>
               <div style="display: flex; gap: 6px;">
                 <button type="button" class="pill-toggle" onclick="document.getElementById('shotFileInput').click()">+ 选图片</button>
-                <button type="button" class="pill-toggle off" onclick="clearScreenshots()">🗑️ 清空截图</button>
+                <button type="button" class="pill-toggle off" onclick="clearScreenshots()">🗑️ 清空</button>
               </div>
               <input type="file" id="shotFileInput" accept="image/*" multiple style="display: none;" onchange="handleScreenshotInput(event)" />
             </div>
             <div id="screenshotPreviewList" class="shot-preview-list">
-              <span style="font-size: 12px; color: #7e22ce;">截屏后直接按 Ctrl+V 粘贴，或点击「+ 选图片」上传教材截图。</span>
+              <span style="font-size: 12px; color: #7e22ce;">截屏后直接按 Ctrl+V 粘贴，或点击「+ 选图片」上传截图。</span>
             </div>
           </div>
 
           <div>
-            <label class="form-label">🎯 学生画像与聊天风格 · Student Persona</label>
+            <label class="form-label">🎯 课堂风格</label>
             <select id="studentPersonaSelect" class="form-select">
-              <option value="13岁女生 · 青春日常聊天风（贴近校园、周末、穿搭、追剧、旅行，拒绝幼稚说教）">13岁女生 · 青春日常聊天风 (13yo Girl Casual Chat)</option>
-              <option value="8-11岁少儿 · 趣味卡通冒险风（简单明快、多用具体画面比喻）">8-11岁少儿 · 趣味卡通冒险风 (Kids Fun Adventure)</option>
-              <option value="成人学习者 · 实用社交与旅行职场风（自然地道口语）">成人学习者 · 实用社交与旅行风 (Adult Social & Travel)</option>
+              <option value="HSK 青少年与日常对话课堂">HSK 青少年与日常对话课堂</option>
+              <option value="HSK 少儿趣味课堂">HSK 少儿趣味课堂</option>
+              <option value="HSK 成人实用交流课堂">HSK 成人实用交流课堂</option>
             </select>
           </div>
 
           <div>
-            <label class="form-label">🤖 AI 模型 · Model Provider</label>
+            <label class="form-label">🤖 AI 模型</label>
             <select id="modelProvider" class="form-select" onchange="onProviderChange()">
               <option value="deepseek" selected>DeepSeek (deepseek-chat)</option>
               <option value="openai">OpenAI (gpt-4o-mini)</option>
@@ -1665,30 +1710,115 @@
           </div>
 
           <div>
-            <label class="form-label">🔑 API Key（仅保存在当前浏览器本地，导出课件时会自动清除）</label>
+            <label class="form-label">🔑 API Key</label>
             <input type="password" id="apiKeyInput" class="form-input" placeholder="sk-..." onchange="saveApiKey()" />
           </div>
 
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button class="secondary-btn" onclick="loadPresetLesson('lesson4')">Load L4 草原·海边</button>
-            <button class="secondary-btn" onclick="loadPresetLesson('lesson5')">Load L5 周末·露营</button>
+            <button class="secondary-btn" onclick="loadPresetLesson('lesson4')">第4课示例</button>
+            <button class="secondary-btn" onclick="loadPresetLesson('lesson5')">第5课示例</button>
           </div>
         </div>
 
         <div class="builder-card">
-          <h3 style="font-size: 18px; color: #be185d;">✍️ 2. 粘贴截图（Ctrl+V）或编辑课文内容</h3>
-          <textarea id="rawSourceTextarea" class="form-textarea" placeholder="在这里直接按 Ctrl+V 粘贴 PDF 截图，或粘贴课文对话、生词表和语法点..."></textarea>
+          <h3 style="font-size: 18px; color: #be185d;">✍️ 2. 粘贴截图（Ctrl+V）或编辑内容</h3>
+          <textarea id="rawSourceTextarea" class="form-textarea" placeholder="在这里直接按 Ctrl+V 粘贴截图，或粘贴课文、生词和语法内容..."></textarea>
 
           <button class="primary-btn" id="generateLessonBtn" style="padding: 13px 20px; font-size: 15px;" onclick="generateLessonWithAI()">
-            🚀 识别截图/内容并生成六模块课堂 · Generate Classroom
+            🚀 生成 HSK 互动课堂
           </button>
           <p id="builderStatusText" style="font-size: 13px; color: #64748b;">
-            提示：粘贴截图后建议使用 Google Gemini 或 OpenAI 模型直接识图生成；完成后点右上角「💾 Export HTML」导出离线课件。
+            内置英文版；选择其他语言并填入 API Key 后，可自动翻译为对应语言。
           </p>
         </div>
       </div>
     </section>
   </main>
+
+  <!-- FULL-SCREEN TEXT STUDY MODAL (TEXT FIRST + "回答问题" BUTTON) -->
+  <div id="textStudyModalOverlay" class="full-stage-modal">
+    <div class="full-stage-box">
+      <div class="full-stage-topbar">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <span class="modal-badge">📖 课文学习</span>
+          <span id="textModalLessonTitle" style="font-size: 15px; font-weight: 700; color: #1e293b;"></span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <button class="pill-toggle" id="toggleTextPyBtn" onclick="toggleTextDisplay('py')">👁️ 字上拼音 Ruby</button>
+          <button class="pill-toggle" id="toggleTextEnBtn" onclick="toggleTextDisplay('trans')">👁️ 译文</button>
+          <button class="primary-btn" id="playFullTextBtn" onclick="playFullLessonText()">▶ 朗读全文</button>
+          <button class="pill-toggle active-mode" id="toggleQuestionsBtn" onclick="toggleQuestionsPane()">❓ 回答问题</button>
+          <button class="modal-close-btn" onclick="closeTextStudyModal()" title="关闭 (Esc)">✕</button>
+        </div>
+      </div>
+
+      <div id="textModalBody" class="full-stage-body">
+        <div class="text-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap;">
+            <h3 style="font-size: 18px; color: #312e81;">🗣️ 课文原对话</h3>
+            <span style="font-size: 12.5px; color: #64748b;">点击句子跟读 · 点击紫色词看拆字</span>
+          </div>
+          <div id="lessonTextList" class="text-line-list"></div>
+        </div>
+
+        <div id="questionsDrawerPane" class="text-card side-drawer-pane">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+            <h3 style="font-size: 18px; color: #065f46;">❓ 课后理解问答</h3>
+            <button class="pill-toggle" onclick="toggleQuestionsPane()">收起</button>
+          </div>
+          <div id="lessonQuestionsList" class="comp-q-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN CHAT MODAL (DIALOGUE FIRST + "下课前 1 分钟通关 · Exit Ticket" BUTTON) -->
+  <div id="chatModalOverlay" class="full-stage-modal">
+    <div class="full-stage-box">
+      <div class="full-stage-topbar">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <span class="modal-badge">💬 对话练习</span>
+          <span id="chatModalSceneTitle" style="font-size: 15px; font-weight: 700; color: #1e293b;"></span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <button class="pill-toggle active-mode" id="maskNoneBtn" onclick="setChatMask('none')">👁️ 全部显示</button>
+          <button class="pill-toggle" id="maskABtn" onclick="setChatMask('A')">🙈 遮住 A</button>
+          <button class="pill-toggle" id="maskBBtn" onclick="setChatMask('B')">🙈 遮住 B</button>
+          <button class="pill-toggle" id="toggleChatPyBtn" onclick="toggleChatPinyin()">👁️ 字上拼音 Ruby</button>
+          <button class="pill-toggle" id="toggleChatEnBtn" onclick="toggleChatTranslation()">👁️ 译文</button>
+          <button class="primary-btn" onclick="playAllChat()">▶ 连续播放</button>
+          <button class="pill-toggle active-mode" id="toggleExitTicketBtn" onclick="toggleExitTicketPane()">🏁 下课前 1 分钟通关 · Exit Ticket</button>
+          <button class="modal-close-btn" onclick="closeChatModal()" title="关闭 (Esc)">✕</button>
+        </div>
+      </div>
+
+      <div id="chatModalBody" class="full-stage-body">
+        <div class="text-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap;">
+            <h3 style="font-size: 18px; color: #312e81;">💬 对话练习</h3>
+            <span style="font-size: 12.5px; color: #64748b;">点击句子跟读 · 点击紫色词看拆字</span>
+          </div>
+          <div id="chatMessagesBox" class="text-line-list"></div>
+        </div>
+
+        <div id="exitTicketDrawerPane" class="text-card side-drawer-pane">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px;">
+            <h3 style="font-size: 18px; color: #be185d;">🏁 下课前 1 分钟通关 · Exit Ticket</h3>
+            <button class="pill-toggle" onclick="toggleExitTicketPane()">收起</button>
+          </div>
+          <div class="exit-inner">
+            <p id="exitGuideText" style="font-size: 14px; color: #475569; line-height: 1.5;"></p>
+            <div id="exitKeywordsBox" class="kw-chips"></div>
+            <textarea id="exitTicketInput" class="form-textarea" style="min-height: 110px;" placeholder="输入句子练习，例如：这个假期我一点儿也不想在家写作业，去露营是个好主意！"></textarea>
+            <button class="primary-btn" onclick="submitExitTicket()">🎉 打卡</button>
+            <div id="exitTicketWall" style="display: flex; flex-direction: column; gap: 8px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- FULL-SCREEN LEGO MODAL -->
   <div id="legoModalOverlay" class="lego-modal-overlay">
@@ -1696,11 +1826,11 @@
       <div class="modal-header">
         <div class="modal-badge">
           <span>🧱</span>
-          <span id="modalCounterText">生词卡片 1 / 10 · LEGO Character Lab</span>
+          <span id="modalCounterText">生词卡片 1 / 10</span>
         </div>
         <div style="display: flex; gap: 10px; align-items: center;">
           <button class="top-btn" style="background: #e0f2fe; color: #0369a1; padding: 8px 14px; font-size: 13px;" id="modalScriptBtn" onclick="toggleScriptMode()">🈶 简体</button>
-          <button class="top-btn" style="background: #fef3c7; color: #92400e; padding: 8px 16px; font-size: 14px;" onclick="replayLegoAnimation()">🧱 重新拼装 Rebuild</button>
+          <button class="top-btn" style="background: #fef3c7; color: #92400e; padding: 8px 16px; font-size: 14px;" onclick="replayLegoAnimation()">🧱 重新拼装</button>
           <button class="modal-close-btn" onclick="closeLegoModal()" title="Close (Esc)">✕</button>
         </div>
       </div>
@@ -1711,7 +1841,7 @@
           <div>
             <div style="display: flex; align-items: center; gap: 12px;">
               <span id="modalPinyin" class="hero-pinyin">jià qī</span>
-              <button class="primary-btn" style="padding: 6px 14px; font-size: 14px; border-radius: 999px;" onclick="speakModalWord()">🔊 慢速朗读 Slow Audio</button>
+              <button class="primary-btn" style="padding: 6px 14px; font-size: 14px; border-radius: 999px;" onclick="speakModalWord()">🔊 朗读</button>
             </div>
             <div id="modalEn" class="hero-en">vacation; holiday</div>
           </div>
@@ -1726,20 +1856,20 @@
 
       <div class="lego-stage-wrap">
         <div class="lego-stage-title">
-          <span>🧱 乐高模块拼接拆解（点击右端大字可单字发音 · Tap character tile to hear pronunciation）：</span>
+          <span>🧱 汉字结构拆解（可拆解汉字展示部件；不可拆解汉字不强行拆解）：</span>
         </div>
         <div id="legoCharsContainer" class="lego-chars-container"></div>
       </div>
 
       <div class="modal-collocation-bar">
-        <span style="font-size: 14.5px; font-weight: 700; color: #166534;">🔗 高频搭配与例句 · Collocations & Examples (tap to listen):</span>
+        <span style="font-size: 14.5px; font-weight: 700; color: #166534;">🔗 高频搭配与例句：</span>
         <div id="modalCollocations" class="colloc-chips"></div>
       </div>
 
       <div class="modal-footer-nav">
-        <button class="secondary-btn" id="modalPrevBtn" onclick="navigateModal(-1)">⬅️ 上一张 Prev</button>
-        <button class="secondary-btn" onclick="closeLegoModal()">返回卡片 Back to Cards</button>
-        <button class="primary-btn" id="modalNextBtn" onclick="navigateModal(1)">下一张 Next ➡️</button>
+        <button class="secondary-btn" id="modalPrevBtn" onclick="navigateModal(-1)">⬅️ 上一张</button>
+        <button class="secondary-btn" onclick="closeLegoModal()">返回卡片</button>
+        <button class="primary-btn" id="modalNextBtn" onclick="navigateModal(1)">下一张 ➡️</button>
       </div>
     </div>
   </div>
@@ -1787,268 +1917,84 @@
       if (!TRAD_TO_SIMP[v]) TRAD_TO_SIMP[v] = k;
     });
 
-    let scriptMode = "simp";
-    let targetLang = "en";
-
-    const EXTRA_LANG_PACKS = {
-      fr: {
-        vocab: {
-          "假期": "vacances ; congé", "海": "mer ; océan", "草原": "prairie ; steppe",
-          "主意": "idée ; projet", "骑": "monter ; faire du vélo/cheval", "马": "cheval",
-          "羊": "mouton ; chèvre", "月亮": "lune", "一定": "certainement ; sûrement",
-          "想": "vouloir ; penser ; manquer", "周末": "week-end", "放松": "se détendre",
-          "露营": "camping", "帐篷": "tente", "电影": "film ; cinéma",
-          "零食": "collations ; snacks", "星星": "étoiles", "舒服": "confortable", "决定": "décider"
-        },
-        lines: {
-          "这个假期咱们去哪儿玩玩吧。": "Où irons-nous nous amuser pendant ces vacances ?",
-          "好啊，你想去哪儿，咱们就去哪儿。": "D'accord ! Où que tu veuilles aller, on y va.",
-          "你喜欢海，找个海边住几天，怎么样？": "Tu aimes la mer — et si on restait quelques jours au bord de la mer ?",
-          "现在去海边有点儿冷。": "Aller à la mer en ce moment est un peu froid.",
-          "那去草原吧？草原一点儿也不冷。": "Alors allons dans la steppe ? Il n'y fait pas froid du tout.",
-          "这个主意好！我好久没骑马了。": "Bonne idée ! Ça fait longtemps que je n'ai pas fait de cheval.",
-          "对，在草原上骑马、吃羊肉、看月亮，一定很有意思。": "Oui, faire du cheval, manger du mouton et regarder la lune dans la steppe sera sûrement très amusant.",
-          "这个周末我们怎么放松一下？": "Comment allons-nous nous détendre ce week-end ?",
-          "去电影院看电影怎么样？": "Et si on allait au cinéma voir un film ?",
-          "这周天气这么好，我一点儿也不想待在室内。": "Il fait si beau cette semaine ; je n'ai pas du tout envie de rester à l'intérieur.",
-          "那我们去郊外露营吧！搭帐篷、吃零食、看星星。": "Alors allons camper à la campagne ! Monter la tente, manger des snacks et regarder les étoiles.",
-          "太舒服了！我一次露营也没去过，就这么决定了！": "Tellement agréable ! Je n'ai jamais fait de camping ne serait-ce qu'une fois — c'est décidé !"
-        },
-        grammarPrompts: {
-          "一点儿也不贵": "Cette veste n'est pas chère du tout, achète-la !",
-          "一个人也不认识": "Nous avons déménagé le mois dernier et ne connaissons personne.",
-          "一点儿时间也没有": "Je suis trop occupé cette semaine, je n'ai pas du tout de temps.",
-          "一点儿书也不想看": "Trop de devoirs ce week-end, je n'ai pas envie de lire du tout !",
-          "一次马也没骑过": "Je n'ai jamais fait de cheval ne serait-ce qu'une fois ; j'essaierai pendant les vacances !",
-          "一点儿也不想下水": "Il fait trop froid à la mer maintenant, je n'ai pas envie d'aller dans l'eau.",
-          "一点儿也不紧张": "Les examens sont finis, je ne suis pas stressé du tout !",
-          "一次露营也没去过": "Je ne suis jamais allé camper ne serait-ce qu'une fois ; essayons ce week-end !",
-          "一点儿也不想待在家里": "Il fait si beau que je n'ai pas du tout envie de rester à la maison.",
-          "一片也没有了": "Les chips étaient délicieuses, il n'en reste plus une seule !"
-        },
-        exitGuide: "Essaie de faire 1 ou 2 phrases de chat avec les mots-clés ci-dessous avant la fin du cours :"
-      },
-      vi: {
-        vocab: {
-          "假期": "kỳ nghỉ", "海": "biển", "草原": "thảo nguyên", "主意": "ý kiến ; kế hoạch",
-          "骑": "cưỡi ; đi (xe/ngựa)", "马": "con ngựa", "羊": "con cừu ; con dê",
-          "月亮": "mặt trăng", "一定": "chắc chắn ; nhất định", "想": "muốn ; nghĩ ; nhớ",
-          "周末": "cuối tuần", "放松": "thư giãn", "露营": "cắm trại", "帐篷": "lều trại",
-          "电影": "phim", "零食": "đồ ăn vặt", "星星": "ngôi sao", "舒服": "thoải mái", "决定": "quyết định"
-        },
-        lines: {
-          "这个假期咱们去哪儿玩玩吧。": "Kỳ nghỉ này chúng mình đi đâu chơi nhé?",
-          "好啊，你想去哪儿，咱们就去哪儿。": "Ừ, cậu muốn đi đâu thì chúng mình đi đó.",
-          "你喜欢海，找个海边住几天，怎么样？": "Cậu thích biển, tìm chỗ gần biển ở vài ngày thế nào?",
-          "现在去海边有点儿冷。": "Bây giờ ra biển hơi lạnh.",
-          "那去草原吧？草原一点儿也不冷。": "Vậy đi thảo nguyên nhé? Thảo nguyên chẳng lạnh chút nào.",
-          "这个主意好！我好久没骑马了。": "Ý hay đấy! Mình lâu lắm chưa cưỡi ngựa rồi.",
-          "对，在草原上骑马、吃羊肉、看月亮，一定很有意思。": "Đúng vậy, cưỡi ngựa, ăn thịt cừu và ngắm trăng trên thảo nguyên chắc chắn rất thú vị.",
-          "这个周末我们怎么放松一下？": "Cuối tuần này chúng mình thư giãn kiểu gì nhỉ?",
-          "去电影院看电影怎么样？": "Ra rạp xem phim thì sao?",
-          "这周天气这么好，我一点儿也不想待在室内。": "Tuần này trời đẹp thế, mình chẳng muốn ở trong nhà chút nào.",
-          "那我们去郊外露营吧！搭帐篷、吃零食、看星星。": "Vậy đi cắm trại ngoại ô nhé! Dựng lều, ăn vặt, ngắm sao.",
-          "太舒服了！我一次露营也没去过，就这么决定了！": "Thoải mái quá! Mình chưa đi cắm trại lần nào cả, quyết định vậy nhé!"
-        },
-        grammarPrompts: {
-          "一点儿也不贵": "Áo này chẳng đắt chút nào, cậu mua đi!",
-          "一个人也不认识": "Tháng trước tụi mình chuyển nhà nên chẳng quen ai cả.",
-          "一点儿时间也没有": "Tuần này mình bận quá, chẳng có chút thời gian nào.",
-          "一点儿书也不想看": "Cuối tuần nhiều bài tập quá, mình chẳng muốn đọc sách chút nào!",
-          "一次马也没骑过": "Mình chưa cưỡi ngựa lần nào cả, kỳ nghỉ này nhất định phải thử!",
-          "一点儿也不想下水": "Giờ ra biển lạnh lắm, mình chẳng muốn xuống nước chút nào.",
-          "一点儿也不紧张": "Thi xong rồi, mình chẳng lo lắng chút nào!",
-          "一次露营也没去过": "Mình chưa đi cắm trại lần nào cả, cuối tuần này thử nhé!",
-          "一点儿也不想待在家里": "Trời đẹp thế này, mình chẳng muốn ở nhà chút nào.",
-          "一片也没有了": "Khoai tây chiên lúc nãy ngon lắm, giờ chẳng còn miếng nào!"
-        },
-        exitGuide: "Hãy thử đặt 1–2 câu trò chuyện bằng các từ khóa bên dưới trước khi kết thúc giờ học:"
-      },
-      es: {
-        vocab: {
-          "假期": "vacaciones", "海": "mar", "草原": "pradera ; estepa", "主意": "idea ; plan",
-          "骑": "montar (a caballo / en bici)", "马": "caballo", "羊": "oveja ; cabra",
-          "月亮": "luna", "一定": "seguramente ; sin duda", "想": "querer ; pensar ; extrañar",
-          "周末": "fin de semana", "放松": "relajarse", "露营": "acampar", "帐篷": "tienda de campaña",
-          "电影": "película", "零食": "aperitivos ; snacks", "星星": "estrellas", "舒服": "cómodo", "决定": "decidir"
-        },
-        lines: {
-          "这个假期咱们去哪儿玩玩吧。": "¿A dónde vamos a divertirnos estas vacaciones?",
-          "好啊，你想去哪儿，咱们就去哪儿。": "¡Vale! A donde tú quieras ir, ahí vamos.",
-          "你喜欢海，找个海边住几天，怎么样？": "Te gusta el mar; ¿qué tal quedarnos unos días junto al mar?",
-          "现在去海边有点儿冷。": "Ir a la playa ahora hace un poco de frío.",
-          "那去草原吧？草原一点儿也不冷。": "¿Entonces vamos a la pradera? En la pradera no hace nada de frío.",
-          "这个主意好！我好久没骑马了。": "¡Buena idea! Hace mucho que no monto a caballo.",
-          "对，在草原上骑马、吃羊肉、看月亮，一定很有意思。": "Sí, montar a caballo, comer cordero y ver la luna en la pradera será muy divertido.",
-          "这个周末我们怎么放松一下？": "¿Cómo nos relajamos este fin de semana?",
-          "去电影院看电影怎么样？": "¿Qué tal ir al cine a ver una película?",
-          "这周天气这么好，我一点儿也不想待在室内。": "Hace tan buen tiempo esta semana que no quiero quedarme adentro para nada.",
-          "那我们去郊外露营吧！搭帐篷、吃零食、看星星。": "¡Vamos a acampar a las afueras! Armar la tienda, comer snacks y ver las estrellas.",
-          "太舒服了！我一次露营也没去过，就这么决定了！": "¡Qué cómodo! Nunca he ido de camping ni una vez, ¡así queda decidido!"
-        },
-        grammarPrompts: {
-          "一点儿也不贵": "¡Esta prenda no es nada cara, cómprala!",
-          "一个人也不认识": "Nos mudamos el mes pasado y no conocemos a nadie.",
-          "一点儿时间也没有": "Estoy muy ocupado esta semana, no tengo nada de tiempo.",
-          "一点儿书也不想看": "¡Demasiada tarea este fin de semana, no tengo ganas de leer nada!",
-          "一次马也没骑过": "¡Nunca he montado a caballo ni una vez; lo intentaré estas vacaciones!",
-          "一点儿也不想下水": "Hace mucho frío en el mar ahora, no quiero meterme al agua para nada.",
-          "一点儿也不紧张": "¡Terminaron los exámenes, no estoy nada nervioso!",
-          "一次露营也没去过": "¡Nunca he ido de camping ni una vez; probemos este fin de semana!",
-          "一点儿也不想待在家里": "Hace tan buen tiempo que no quiero quedarme en casa para nada.",
-          "一片也没有了": "¡Las papas estaban buenísimas, ya no queda ni una!"
-        },
-        exitGuide: "Intenta crear 1–2 oraciones de chat usando las palabras clave de abajo antes de terminar:"
-      },
-      ja: {
-        vocab: {
-          "假期": "休み ; 休暇", "海": "海", "草原": "草原", "主意": "アイデア ; 考え",
-          "骑": "乗る（馬・自転車）", "马": "馬", "羊": "羊", "月亮": "月",
-          "一定": "きっと ; 間違いなく", "想": "〜したい ; 思う ; 恋しい", "周末": "週末",
-          "放松": "リラックスする", "露营": "キャンプ", "帐篷": "テント", "电影": "映画",
-          "零食": "お菓子 ; スナック", "星星": "星", "舒服": "心地よい", "决定": "決める"
-        },
-        lines: {
-          "这个假期咱们去哪儿玩玩吧。": "今度の休み、どこへ遊びに行こうか？",
-          "好啊，你想去哪儿，咱们就去哪儿。": "いいね！君が行きたいところへ一緒に行こう。",
-          "你喜欢海，找个海边住几天，怎么样？": "海が好きだよね。海辺に数日泊まるのはどう？",
-          "现在去海边有点儿冷。": "今、海辺に行くのはちょっと寒いね。",
-          "那去草原吧？草原一点儿也不冷。": "じゃあ草原にしようか？草原は全然寒くないよ。",
-          "这个主意好！我好久没骑马了。": "そのアイデアいいね！長いこと馬に乗ってないな。",
-          "对，在草原上骑马、吃羊肉、看月亮，一定很有意思。": "うん、草原で馬に乗って、羊肉を食べて、月を見るのはきっとすごく面白いよ。",
-          "这个周末我们怎么放松一下？": "今週末はどうやってリラックスしようか？",
-          "去电影院看电影怎么样？": "映画館へ映画を見に行くのはどう？",
-          "这周天气这么好，我一点儿也不想待在室内。": "今週は天気がすごくいいから、室内には全然いたくないな。",
-          "那我们去郊外露营吧！搭帐篷、吃零食、看星星。": "じゃあ郊外へキャンプに行こう！テントを張って、お菓子を食べて、星を見よう。",
-          "太舒服了！我一次露营也没去过，就这么决定了！": "最高に心地いい！キャンプは一度も行ったことがないから、それで決まり！"
-        },
-        grammarPrompts: {
-          "一点儿也不贵": "この服は全然高くないよ、買いなよ！",
-          "一个人也不认识": "先月引っ越したばかりで、誰も知り合いがいません。",
-          "一点儿时间也没有": "今週は忙しすぎて、時間が全然ありません。",
-          "一点儿书也不想看": "週末の宿題が多すぎて、本は全然読みたくない！",
-          "一次马也没骑过": "馬には一度も乗ったことがないから、今度の休みに挑戦したい！",
-          "一点儿也不想下水": "今海辺は寒すぎるから、水には全然入りたくない。",
-          "一点儿也不紧张": "テストが終わって、全然緊張していないよ！",
-          "一次露营也没去过": "キャンプは一度も行ったことがないから、今週末やってみよう！",
-          "一点儿也不想待在家里": "天気がすごくいいから、家には全然いたくない。",
-          "一片也没有了": "さっきのポテチすごくおいしくて、もう一枚も残っていない！"
-        },
-        exitGuide: "授業が終わる前に、下のキーワードを使ってチャット文を1〜2文作ってみよう："
-      },
-      ko: {
-        vocab: {
-          "假期": "방학 ; 휴가", "海": "바다", "草原": "초원", "主意": "아이디어 ; 생각",
-          "骑": "타다(말·자전거)", "马": "말", "羊": "양", "月亮": "달",
-          "一定": "분명히 ; 꼭", "想": "하고 싶다 ; 생각하다 ; 보고 싶다", "周末": "주말",
-          "放松": "쉬다 ; 긴장을 풀다", "露营": "캠핑", "帐篷": "텐트", "电影": "영화",
-          "零食": "간식", "星星": "별", "舒服": "편안하다", "决定": "결정하다"
-        },
-        lines: {
-          "这个假期咱们去哪儿玩玩吧。": "이번 휴가에 우리 어디 놀러 갈까?",
-          "好啊，你想去哪儿，咱们就去哪儿。": "좋아, 네가 가고 싶은 곳으로 같이 가자.",
-          "你喜欢海，找个海边住几天，怎么样？": "바다 좋아하니까 바닷가에서 며칠 지내는 거 어때?",
-          "现在去海边有点儿冷。": "지금 바닷가에 가는 건 좀 추워.",
-          "那去草原吧？草原一点儿也不冷。": "그럼 초원으로 갈까? 초원은 하나도 안 추워.",
-          "这个主意好！我好久没骑马了。": "좋은 생각이야! 나 말 탄 지 진짜 오래됐어.",
-          "对，在草原上骑马、吃羊肉、看月亮，一定很有意思。": "맞아, 초원에서 말 타고 양고기 먹고 달을 보면 분명히 엄청 재미있을 거야.",
-          "这个周末我们怎么放松一下？": "이번 주말에 어떻게 기분 전환할까?",
-          "去电影院看电影怎么样？": "영화관에 가서 영화 보는 거 어때?",
-          "这周天气这么好，我一点儿也不想待在室内。": "이번 주 날씨가 너무 좋아서 실내에 있기 전혀 싫어.",
-          "那我们去郊外露营吧！搭帐篷、吃零食、看星星。": "그럼 교외로 캠핑 가자! 텐트 치고 간식 먹고 별 보자.",
-          "太舒服了！我一次露营也没去过，就这么决定了！": "너무 좋다! 캠핑은 한 번도 안 가 봤는데, 그렇게 결정하자!"
-        },
-        grammarPrompts: {
-          "一点儿也不贵": "이 옷 하나도 안 비싸니까 사!",
-          "一个人也不认识": "지난달에 이사 와서 아는 사람이 한 명도 없어요.",
-          "一点儿时间也没有": "이번 주에 너무 바빠서 시간이 하나도 없어요.",
-          "一点儿书也不想看": "주말 숙제가 너무 많아서 책은 하나도 읽기 싫어!",
-          "一次马也没骑过": "말을 한 번도 안 타 봤어요, 이번 휴가에 꼭 해 볼래요!",
-          "一点儿也不想下水": "지금 바닷가가 너무 추워서 물에 하나도 들어가기 싫어요.",
-          "一点儿也不紧张": "시험 끝나서 하나도 안 떨려요!",
-          "一次露营也没去过": "캠핑을 한 번도 안 가 봤어요, 이번 주말에 해 봐요!",
-          "一点儿也不想待在家里": "날씨가 너무 좋아서 집에 하나도 있기 싫어요.",
-          "一片也没有了": "아까 먹은 감자칩이 진짜 맛있었는데 이제 한 조각도 없어요!"
-        },
-        exitGuide: "수업이 끝나기 전에 아래 키워드를 넣어서 채팅 문장 1~2개를 만들어 보세요:"
-      }
+    const PINYIN_CHAR_MAP = {
+      "这":"zhè","个":"gè","假":"jià","期":"qī","咱":"zán","们":"men","去":"qù","哪":"nǎ","儿":"r",
+      "玩":"wán","吧":"ba","好":"hǎo","啊":"a","你":"nǐ","想":"xiǎng","就":"jiù","喜":"xǐ","欢":"huan",
+      "海":"hǎi","找":"zhǎo","住":"zhù","几":"jǐ","天":"tiān","怎":"zěn","么":"me","样":"yàng",
+      "现":"xiàn","在":"zài","有":"yǒu","点":"diǎn","冷":"lěng","那":"nà","草":"cǎo","原":"yuán",
+      "也":"yě","不":"bù","我":"wǒ","主":"zhǔ","意":"yì","骑":"qí","马":"mǎ","羊":"yáng","肉":"ròu",
+      "看":"kàn","月":"yuè","亮":"liang","一":"yī","定":"dìng","很":"hěn","有":"yǒu","意":"yì","思":"si",
+      "周":"zhōu","末":"mò","放":"fàng","松":"sōng","下":"xià","电":"diàn","影":"yǐng","院":"yuàn",
+      "天":"tiān","气":"qì","待":"dāi","在":"zài","室":"shì","内":"nèi","郊":"jiāo","外":"wài",
+      "露":"lù","营":"yíng","搭":"dā","帐":"zhàng","篷":"peng","吃":"chī","零":"líng","食":"shí",
+      "星":"xīng","太":"tài","舒":"shū","服":"fu","了":"le","次":"cì","没":"méi","过":"guo",
+      "决":"jué","明":"míng","出":"chū","上":"shàng","说":"shuō","许":"xǔ","变":"biàn","卦":"guà",
+      "终":"zhōng","于":"yú","到":"dào","啦":"la","吹":"chuī","着":"zhe","风":"fēng","聊":"liáo",
+      "特":"tè","别":"bié","买":"mǎi"
     };
 
+    const LANG_LABELS = {
+      en: "English",
+      it: "意大利语 (Italiano)",
+      pl: "波兰语 (Polski)",
+      de: "德语 (Deutsch)",
+      th: "泰语 (ภาษาไทย)",
+      id: "印尼语 (Bahasa Indonesia)",
+      uk: "乌克兰语 (Українська)",
+      kk: "哈萨克语 (Қазақ тілі)",
+      ru: "俄语 (Русский)",
+      fr: "法语 (Français)",
+      vi: "越南语 (Tiếng Việt)",
+      es: "西班牙语 (Español)",
+      ja: "日语 (日本語)",
+      ko: "韩语 (한국어)"
+    };
+
+    function getSingleCharPinyin(ch, fallbackSyllable = "") {
+      const simpCh = TRAD_TO_SIMP[ch] || ch;
+      if (PINYIN_CHAR_MAP[ch]) return PINYIN_CHAR_MAP[ch];
+      if (PINYIN_CHAR_MAP[simpCh]) return PINYIN_CHAR_MAP[simpCh];
+      if (fallbackSyllable && /^[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]+$/i.test(fallbackSyllable)) {
+        return fallbackSyllable;
+      }
+      return "";
+    }
+
+    function alignSentencePinyin(hanziStr, fullPinyinStr) {
+      const syllables = String(fullPinyinStr || "")
+        .replace(/[.,!?;:，。！？；：、]/g, " ")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+      let sylIdx = 0;
+
+      return Array.from(String(hanziStr || "")).map((ch) => {
+        if (/[\u4e00-\u9fff\u3400-\u4dbf]/.test(ch)) {
+          const syl = syllables[sylIdx] || "";
+          if (sylIdx < syllables.length) sylIdx++;
+          const py = getSingleCharPinyin(ch, syl);
+          return { ch: convertScript(ch), py, isHanzi: true };
+        }
+        return { ch: convertScript(ch), py: "", isHanzi: false };
+      });
+    }
+
+    function isValidDecomposableChar(cObj) {
+      if (!cObj || !cObj.char || !Array.isArray(cObj.bricks)) return false;
+      const validBricks = cObj.bricks.filter(b => b && String(b.part || "").trim().length > 0);
+      return validBricks.length >= 2;
+    }
+
+    let scriptMode = "simp";
+    let targetLang = "en";
+    let speechEnabled = true;
+
     const MATCH_BRICK_COLORS = ["brick-blue", "brick-green", "brick-orange", "brick-purple", "brick-yellow", "brick-red"];
-
-    function convertScript(str) {
-      if (!str) return "";
-      const map = scriptMode === "trad" ? SIMP_TO_TRAD : TRAD_TO_SIMP;
-      return Array.from(String(str)).map(ch => map[ch] || ch).join("");
-    }
-
-    function toggleScriptMode() {
-      scriptMode = scriptMode === "simp" ? "trad" : "simp";
-      updateScriptButtons();
-      renderAllModules();
-      if (document.getElementById("legoModalOverlay").classList.contains("open")) {
-        renderLegoModalContent();
-      }
-      showToast(scriptMode === "trad" ? "🈶 Traditional Chinese / 繁体中文" : "🈶 Simplified Chinese / 简体中文");
-    }
-
-    function updateScriptButtons() {
-      const btn = document.getElementById("scriptToggleBtn");
-      const mBtn = document.getElementById("modalScriptBtn");
-      const label = scriptMode === "trad" ? "🈶 繁简：繁体 (Trad)" : "🈶 繁简：简体 (Simp)";
-      if (btn) {
-        btn.textContent = label;
-        btn.classList.toggle("trad", scriptMode === "trad");
-      }
-      if (mBtn) {
-        mBtn.textContent = scriptMode === "trad" ? "🈶 繁体" : "🈶 简体";
-      }
-    }
-
-    function getVocabTranslation(item) {
-      if (targetLang === "en") return item.en || "";
-      if (item.translations && item.translations[targetLang]) return item.translations[targetLang];
-      const pack = EXTRA_LANG_PACKS[targetLang];
-      if (pack && pack.vocab && pack.vocab[item.word]) return pack.vocab[item.word];
-      return item.en || "";
-    }
-
-    function getLineTranslation(line) {
-      if (targetLang === "en") return line.en || "";
-      if (line.translations && line.translations[targetLang]) return line.translations[targetLang];
-      const pack = EXTRA_LANG_PACKS[targetLang];
-      if (pack && pack.lines && pack.lines[line.hanzi]) return pack.lines[line.hanzi];
-      return line.en || "";
-    }
-
-    function getGrammarMeaning(q) {
-      if (targetLang === "en") return q.meaning || "";
-      if (q.translations && q.translations[targetLang]) return q.translations[targetLang];
-      const pack = EXTRA_LANG_PACKS[targetLang];
-      if (pack && pack.grammarPrompts && pack.grammarPrompts[q.answer]) return pack.grammarPrompts[q.answer];
-      return q.meaning || "";
-    }
-
-    function getExitGuideText() {
-      const pack = EXTRA_LANG_PACKS[targetLang];
-      if (pack && pack.exitGuide) return pack.exitGuide;
-      return "Try making 1–2 chat sentences using the keywords below before class ends:";
-    }
-
-    function changeTargetLang(lang) {
-      targetLang = lang;
-      renderAllModules();
-      if (document.getElementById("legoModalOverlay").classList.contains("open")) {
-        renderLegoModalContent();
-      }
-      const names = { en: "English", fr: "Français", vi: "Tiếng Việt", es: "Español", ja: "日本語", ko: "한국어" };
-      showToast(`🌐 Language: ${names[lang] || lang}`);
-    }
 
     const PRESET_LESSONS = {
       lesson4: {
         lessonTitle: "第4课：去草原还是去海边 · Grassland or Seaside?",
-        targetStudentProfile: "13岁女生 · Online Chinese Class",
+        targetStudentProfile: "HSK 课堂",
         vocab: [
           {
             word: "假期", pinyin: "jià qī", en: "vacation; holiday",
@@ -2056,8 +2002,8 @@
             tipEn: "Left '假' = person (亻 rén) + borrow (叚 jiǎ), borrowed free time; Right '期' = date (其 qí) + moon/month (月 yuè), happy days on the calendar!",
             collocations: ["寒假 / 暑假", "假期计划", "这个假期咱们去哪儿玩？"],
             chars: [
-              { char: "假", bricks: [{ part: "亻", py: "rén", label: "person (单人旁)", color: "brick-blue" }, { part: "叚", py: "jiǎ", label: "borrow (借来)", color: "brick-yellow" }] },
-              { char: "期", bricks: [{ part: "其", py: "qí", label: "date (日期)", color: "brick-green" }, { part: "月", py: "yuè", label: "moon/month (时间)", color: "brick-orange" }] }
+              { char: "假", bricks: [{ part: "亻", py: "rén", label: "单人旁", color: "brick-blue" }, { part: "叚", py: "jiǎ", label: "部件", color: "brick-yellow" }] },
+              { char: "期", bricks: [{ part: "其", py: "qí", label: "部件", color: "brick-green" }, { part: "月", py: "yuè", label: "月字旁", color: "brick-orange" }] }
             ]
           },
           {
@@ -2065,26 +2011,26 @@
             tipZh: "“海” = 氵(shuǐ) + 每(měi)，每一滴水汇在一起，就是一望无际的大海！",
             tipEn: "'海' = water (氵 shuǐ) + every (每 měi) — every drop of water gathers together to form the vast sea!",
             collocations: ["大海", "去海边", "现在去海边有点儿冷"],
-            chars: [{ char: "海", bricks: [{ part: "氵", py: "shuǐ", label: "water (三点水)", color: "brick-blue" }, { part: "每", py: "měi", label: "every (每一滴)", color: "brick-green" }] }]
+            chars: [{ char: "海", bricks: [{ part: "氵", py: "shuǐ", label: "三点水", color: "brick-blue" }, { part: "每", py: "měi", label: "部件", color: "brick-green" }] }]
           },
           {
             word: "草原", pinyin: "cǎo yuán", en: "grassland; prairie",
-            tipZh: "“草” = 艹(cǎo) + 早(zǎo)，早晨长出的青草；“原” = 厂(hàn) + 白(bái) + 小(xiǎo)，开阔平展的原野。",
-            tipEn: "'草' = grass radical (艹 cǎo) + morning (早 zǎo), fresh morning grass; '原' = cliff (厂 hàn) + white (白 bái) + small (小 xiǎo), a wide open plain!",
+            tipZh: "“草” = 艹(cǎo) + 早(zǎo)，早晨长出的青草；“原” = 厂(hàn) + 泉(quán)，开阔平展的原野。",
+            tipEn: "'草' = grass radical (艹 cǎo) + morning (早 zǎo), fresh morning grass; '原' = cliff (厂 hàn) + spring (泉 quán), a wide open plain!",
             collocations: ["大草原", "去草原", "在草原上骑马"],
             chars: [
-              { char: "草", bricks: [{ part: "艹", py: "cǎo", label: "grass (草字头)", color: "brick-green" }, { part: "早", py: "zǎo", label: "morning (早晨)", color: "brick-yellow" }] },
-              { char: "原", bricks: [{ part: "厂", py: "hàn", label: "cliff (山崖)", color: "brick-orange" }, { part: "白+小", py: "bái·xiǎo", label: "spring/plain (泉水原野)", color: "brick-blue" }] }
+              { char: "草", bricks: [{ part: "艹", py: "cǎo", label: "草字头", color: "brick-green" }, { part: "早", py: "zǎo", label: "部件", color: "brick-yellow" }] },
+              { char: "原", bricks: [{ part: "厂", py: "hàn", label: "厂字头", color: "brick-orange" }, { part: "泉", py: "quán", label: "部件", color: "brick-blue" }] }
             ]
           },
           {
             word: "主意", pinyin: "zhǔ yì", en: "idea; plan",
-            tipZh: "“主” = 丶(diǎn) + 王(wáng)，像点亮灯泡的领袖；“意” = 音(yīn) + 心(xīn)，心里冒出的声音和点子。",
-            tipEn: "'主' = dot (丶 diǎn) + king (王 wáng), a leader with a bright idea; '意' = sound (音 yīn) + heart (心 xīn), a voice/thought rising from the heart!",
+            tipZh: "“意” = 音(yīn) + 心(xīn)，心里冒出的声音和点子；“主”不作强行拆解。",
+            tipEn: "'意' = sound (音 yīn) + heart (心 xīn), a thought rising from the heart; '主' is kept whole without forced splitting.",
             collocations: ["好主意", "这个主意真棒", "我一点儿主意也没有"],
             chars: [
-              { char: "主", bricks: [{ part: "丶", py: "diǎn", label: "spark (灵感一点)", color: "brick-yellow" }, { part: "王", py: "wáng", label: "king (拿主意的人)", color: "brick-red" }] },
-              { char: "意", bricks: [{ part: "音", py: "yīn", label: "sound (声音)", color: "brick-purple" }, { part: "心", py: "xīn", label: "heart (心底想法)", color: "brick-blue" }] }
+              { char: "主", bricks: [] },
+              { char: "意", bricks: [{ part: "音", py: "yīn", label: "音", color: "brick-purple" }, { part: "心", py: "xīn", label: "心字底", color: "brick-blue" }] }
             ]
           },
           {
@@ -2092,45 +2038,45 @@
             tipZh: "“骑” = 马(mǎ) + 奇(qí)，跨上马背去兜风，是一件很奇妙酷炫的事！",
             tipEn: "'骑' = horse (马 mǎ) + wonderful (奇 qí) — hopping onto a horse's back feels cool and wonderful!",
             collocations: ["骑马", "骑自行车", "我好久没骑马了"],
-            chars: [{ char: "骑", bricks: [{ part: "马", py: "mǎ", label: "horse (马字旁)", color: "brick-orange" }, { part: "奇", py: "qí", label: "wonderful (奇妙)", color: "brick-purple" }] }]
+            chars: [{ char: "骑", bricks: [{ part: "马", py: "mǎ", label: "马字旁", color: "brick-orange" }, { part: "奇", py: "qí", label: "部件", color: "brick-purple" }] }]
           },
           {
             word: "马", pinyin: "mǎ", en: "horse",
-            tipZh: "象形字“马”：上面是马头和鬃毛，中间是马身，下面一横像四条奔跑的马腿（注意没有鸟字的点）。",
-            tipEn: "Pictograph '马': top shows the horse's head and mane, middle is the body, and the bottom stroke represents four running legs.",
+            tipZh: "“马”是基础独体字，不作部件拆解，重点记读音和“骑马”画面。",
+            tipEn: "'马' is a single-component character kept whole without splitting; picture riding a horse (骑马)!",
             collocations: ["小马", "骑马", "一匹马"],
-            chars: [{ char: "马", bricks: [{ part: "马头鬃", py: "tóu", label: "head & mane", color: "brick-orange" }, { part: "四腿身", py: "shēn", label: "body & 4 legs", color: "brick-red" }] }]
+            chars: [{ char: "马", bricks: [] }]
           },
           {
             word: "羊", pinyin: "yáng", en: "sheep; goat",
-            tipZh: "象形字“羊”：顶部两点是弯弯的小羊角，中间三横是羊脸和羊毛，一竖贯穿全身。",
-            tipEn: "Pictograph '羊': two top dots are curved sheep horns, three horizontal strokes are the face and wool, and one vertical stroke forms the body.",
+            tipZh: "“羊”是基础独体字，不作部件拆解，重点记“吃羊肉、小羊”。",
+            tipEn: "'羊' is a single-component character kept whole without splitting; remember '吃羊肉' (eat mutton)!",
             collocations: ["小羊", "吃羊肉", "烤羊肉串"],
-            chars: [{ char: "羊", bricks: [{ part: "丷", py: "jiǎo", label: "horns (两只羊角)", color: "brick-yellow" }, { part: "王+丨", py: "shēn", label: "face & body (羊脸身躯)", color: "brick-green" }] }]
+            chars: [{ char: "羊", bricks: [] }]
           },
           {
             word: "月亮", pinyin: "yuè liang", en: "moon",
-            tipZh: "“月”像弯弯的月牙；“亮” = 亠(tóu) + 口(kǒu) + 冖(mì) + 几(jī)，高高挂在夜空发光。",
-            tipEn: "'月' looks like a crescent moon; '亮' = high roof (亠 tóu) + bright window (口 kǒu) + cover (冖 mì) + base (几 jī), shining high in the night sky!",
+            tipZh: "“月”不拆解；“亮”由上下构件组成，像高高挂在夜空发光。",
+            tipEn: "'月' is kept whole; '亮' combines upper/lower parts shining high in the night sky!",
             collocations: ["看月亮", "亮晶晶", "晚上在草原上看月亮"],
             chars: [
-              { char: "月", bricks: [{ part: "月牙", py: "yuè", label: "crescent (弯月)", color: "brick-yellow" }] },
-              { char: "亮", bricks: [{ part: "亠+口", py: "gāo", label: "high tower (高处)", color: "brick-blue" }, { part: "冖+几", py: "guāng", label: "shining light (发光)", color: "brick-purple" }] }
+              { char: "月", bricks: [] },
+              { char: "亮", bricks: [{ part: "亠+口", py: "gāo", label: "上构件", color: "brick-blue" }, { part: "冖+几", py: "guāng", label: "下构件", color: "brick-purple" }] }
             ]
           },
           {
             word: "一定", pinyin: "yī dìng", en: "certainly; definitely",
-            tipZh: "“一” + “定” [宀(mián) + 疋(shū)]，在屋檐下把事情钉牢决定下来，就是“一定”！",
-            tipEn: "'一' (one) + '定' [roof (宀 mián) + settle (疋 shū)] — nailing a decision down firmly under one roof means 'certainly'!",
+            tipZh: "“定” = 宀(mián) + 疋(shū)，把事情钉牢决定下来；“一”不拆解。",
+            tipEn: "'定' = roof (宀 mián) + settle (疋 shū), locking in a decision firmly; '一' is kept whole.",
             collocations: ["一定去", "一定很有意思", "咱们一定说定了"],
-            chars: [{ char: "定", bricks: [{ part: "宀", py: "mián", label: "roof (宝盖头)", color: "brick-blue" }, { part: "疋", py: "shū", label: "settle (钉牢确定)", color: "brick-green" }] }]
+            chars: [{ char: "定", bricks: [{ part: "宀", py: "mián", label: "宝盖头", color: "brick-blue" }, { part: "疋", py: "shū", label: "下构件", color: "brick-green" }] }]
           },
           {
             word: "想", pinyin: "xiǎng", en: "to want; to think; to miss",
             tipZh: "“想” = 相(xiāng) + 心(xīn)，心里浮现出画面和期待，就是“想念、想要”。",
-            tipEn: "'想' = image/appearance (相 xiāng) + heart (心 xīn) — picturing something in your heart means 'to want / think / miss'!",
+            tipEn: "'想' = image (相 xiāng) + heart (心 xīn) — picturing something in your heart means 'to want / think / miss'!",
             collocations: ["想去哪儿", "一点儿也不想", "我想去草原骑马"],
-            chars: [{ char: "想", bricks: [{ part: "相", py: "xiāng", label: "image (画面)", color: "brick-purple" }, { part: "心", py: "xīn", label: "heart (心底)", color: "brick-red" }] }]
+            chars: [{ char: "想", bricks: [{ part: "相", py: "xiāng", label: "相", color: "brick-purple" }, { part: "心", py: "xīn", label: "心字底", color: "brick-red" }] }]
           }
         ],
         lessonText: [
@@ -2156,10 +2102,10 @@
           { id: "m6", parts: [{ part: "宀", py: "mián" }, { part: "疋", py: "shū" }], target: "定" }
         ],
         spotDiffs: [
-          { prompt: "Which one is 马 (horse, without the eye-dot of 鸟)?", options: ["马", "鸟"], answer: "马" },
-          { prompt: "Which one is 羊 (sheep, with two horns on top)?", options: ["羊", "半"], answer: "羊" },
-          { prompt: "Which one is 海 (sea, with water radical 氵)?", options: ["海", "每"], answer: "海" },
-          { prompt: "Which one is 骑 (to ride, with horse radical 马)?", options: ["骑", "奇"], answer: "骑" }
+          { prompt: "Which one is 马 (horse)?", options: ["马", "鸟"], answer: "马" },
+          { prompt: "Which one is 羊 (sheep)?", options: ["羊", "半"], answer: "羊" },
+          { prompt: "Which one is 海 (sea)?", options: ["海", "每"], answer: "海" },
+          { prompt: "Which one is 骑 (to ride)?", options: ["骑", "奇"], answer: "骑" }
         ],
         wordCompounds: [
           { char: "海", pinyin: "hǎi", words: ["大海", "海边", "海水", "去海边"] },
@@ -2170,19 +2116,19 @@
           { char: "想", pinyin: "xiǎng", words: ["想去", "不想", "想念", "想一想"] }
         ],
         grammar: {
-          title: "Complete Negation · 完全否定：“一……也/都 + 不/没……” & “一点儿也/都 + 不/没……”",
+          title: "完全否定：“一……也/都 + 不/没……” & “一点儿也/都 + 不/没……”",
           formulas: [
-            "一 + Measure Word + Noun + 也/都 + 不/没 + Verb (none at all)",
-            "一点儿 + 也/都 + 不/没 + Adj / Verb (not ... at all)",
-            "不 = present/habit/willingness · 没 = past experience"
+            "一点儿 + 也/都 + 不/没 + Adj / Verb",
+            "一 + 量词 + 名词 + 也/都 + 不/没 + Verb",
+            "不 = 现在/习惯/意愿 · 没 = 过去经历/存在"
           ],
           questions: [
-            { tag: "Textbook 1", prompt: "这件衣服 ________ ，你买吧。", meaning: "This piece of clothing isn't expensive at all—go ahead and buy it!", hint: "程度为 0 语序：一点儿 + 也 + 不 + 贵", tiles: ["一点儿", "也", "不", "贵"], answer: "一点儿也不贵" },
-            { tag: "Textbook 2", prompt: "我们上个月搬家了， ________ 。", meaning: "We moved last month and don't know a single person yet.", hint: "数量为 0 语序：一个 + 人 + 也 + 不 + 认识", tiles: ["一个", "人", "也", "不", "认识"], answer: "一个人也不认识" },
-            { tag: "Textbook 3", prompt: "这个星期我太忙了， ________ 。", meaning: "I'm too busy this week and don't have any free time at all.", hint: "语序：一点儿 + 时间 + 也 + 没有", tiles: ["一点儿", "时间", "也", "没有"], answer: "一点儿时间也没有" },
-            { tag: "Daily Chat 1", prompt: "周末作业太多了，我 ________ ！", meaning: "Too much weekend homework—I don't feel like reading at all!", hint: "语序：一点儿 + 书 + 也不想 + 看", tiles: ["一点儿", "书", "也不想", "看"], answer: "一点儿书也不想看" },
-            { tag: "Daily Chat 2", prompt: "我 ________ 过，这个假期一定要去试试！", meaning: "I've never ridden a horse even once—I must try it this vacation!", hint: "经历为 0 语序：一次 + 马 + 也没 + 骑过", tiles: ["一次", "马", "也没", "骑过"], answer: "一次马也没骑过" },
-            { tag: "Daily Chat 3", prompt: "现在去海边太冷了，我 ________ 。", meaning: "Going to the seaside is too cold right now; I don't want to get in the water at all.", hint: "语序：一点儿 + 也不想 + 下水", tiles: ["一点儿", "也不想", "下水"], answer: "一点儿也不想下水" }
+            { tag: "句式 1", prompt: "这件衣服 ________ ，你买吧。", meaning: "This piece of clothing isn't expensive at all—go ahead and buy it!", hint: "语序：一点儿 + 也 + 不 + 贵", tiles: ["一点儿", "也", "不", "贵"], answer: "一点儿也不贵" },
+            { tag: "句式 2", prompt: "我们上个月搬家了， ________ 。", meaning: "We moved last month and don't know a single person yet.", hint: "语序：一个 + 人 + 也 + 不 + 认识", tiles: ["一个", "人", "也", "不", "认识"], answer: "一个人也不认识" },
+            { tag: "句式 3", prompt: "这个星期我太忙了， ________ 。", meaning: "I'm too busy this week and don't have any free time at all.", hint: "语序：一点儿 + 时间 + 也 + 没有", tiles: ["一点儿", "时间", "也", "没有"], answer: "一点儿时间也没有" },
+            { tag: "句式 4", prompt: "周末作业太多了，我 ________ ！", meaning: "Too much weekend homework—I don't feel like reading at all!", hint: "语序：一点儿 + 书 + 也不想 + 看", tiles: ["一点儿", "书", "也不想", "看"], answer: "一点儿书也不想看" },
+            { tag: "句式 5", prompt: "我 ________ 过，这个假期一定要去试试！", meaning: "I've never ridden a horse even once—I must try it this vacation!", hint: "语序：一次 + 马 + 也没 + 骑过", tiles: ["一次", "马", "也没", "骑过"], answer: "一次马也没骑过" },
+            { tag: "句式 6", prompt: "现在去海边太冷了，我 ________ 。", meaning: "Going to the seaside is too cold right now; I don't want to get in the water at all.", hint: "语序：一点儿 + 也不想 + 下水", tiles: ["一点儿", "也不想", "下水"], answer: "一点儿也不想下水" }
           ],
           wordBankFill: {
             bank: ["一点儿", "主意", "假期", "一定", "海边"],
@@ -2195,118 +2141,121 @@
             ]
           },
           transforms: [
-            { base: "这里的衣服我都看了，但是我不想买。", rule: "用「一件……也不……」改写（强调数量为 0）", answer: "我一件衣服也不想买。" },
-            { base: "现在去海边很冷，我不想去。", rule: "用「一点儿也……」改写（强调完全不想）", answer: "现在去海边很冷，我一点儿也不想去。" },
-            { base: "我没有骑过马。", rule: "用「一次……也没……」改写（强调从未有过该经历）", answer: "我一次马也没骑过。" }
+            { base: "这件衣服不贵，你可以买。", rule: "用「一点儿也不……」改写", answer: "这件衣服一点儿也不贵，你可以买。" },
+            { base: "现在去海边很冷，我不想去。", rule: "用「一点儿也……」改写", answer: "现在去海边很冷，我一点儿也不想去。" },
+            { base: "我没有骑过马。", rule: "用「一次……也没……」改写", answer: "我一次马也没骑过。" }
           ]
         },
         chat: {
-          sceneTitle: "💬 放假前一天 · Chatting About Holiday Plans",
+          sceneTitle: "放假前一天 · Holiday Plans",
           exitKeywords: ["假期", "一点儿也不", "主意"],
           messages: [
-            { sender: "A", name: "Teacher", text: "明天就是假期了！咱们去哪儿玩吧？" },
-            { sender: "B", name: "Student", text: "好啊，你想去哪儿，咱们就去哪儿！" },
-            { sender: "A", name: "Teacher", text: "你喜欢海，找个海边住几天，怎么样？" },
-            { sender: "B", name: "Student", text: "现在去海边有点儿冷，我一点儿也不想下水。" },
-            { sender: "A", name: "Teacher", text: "那去草原吧？草原一点儿也不冷。" },
-            { sender: "B", name: "Student", text: "这个主意太好了！我一次马也没骑过，好久没出去玩了。" },
-            { sender: "A", name: "Teacher", text: "对，在草原上骑马、吃羊肉、看月亮，一定很有意思！" },
-            { sender: "B", name: "Student", text: "那咱们说定了，一点儿也不许变卦！" }
+            { sender: "A", name: "Speaker A", text: "明天就是假期了！咱们去哪儿玩吧？" },
+            { sender: "B", name: "Speaker B", text: "好啊，你想去哪儿，咱们就去哪儿！" },
+            { sender: "A", name: "Speaker A", text: "你喜欢海，找个海边住几天，怎么样？" },
+            { sender: "B", name: "Speaker B", text: "现在去海边有点儿冷，我一点儿也不想下水。" },
+            { sender: "A", name: "Speaker A", text: "那去草原吧？草原一点儿也不冷。" },
+            { sender: "B", name: "Speaker B", text: "这个主意太好了！我一次马也没骑过，好久没出去玩了。" },
+            { sender: "A", name: "Speaker A", text: "对，在草原上骑马、吃羊肉、看月亮，一定很有意思！" },
+            { sender: "B", name: "Speaker B", text: "那咱们说定了，一点儿也不许变卦！" }
           ]
         }
       },
 
       lesson5: {
         lessonTitle: "第5课：周末去哪儿放松 · Camping or Movie?",
-        targetStudentProfile: "13岁女生 · Online Chinese Class",
+        targetStudentProfile: "HSK 课堂",
         vocab: [
           {
             word: "周末", pinyin: "zhōu mò", en: "weekend",
-            tipZh: "“周” = 冂(jiōng) + 吉(jí)，一周循环一周；“末” = 一(yī) + 木(mù)，树梢顶端表示一周的最后两天。",
-            tipEn: "'周' = border (冂 jiōng) + lucky (吉 jí), a full week cycle; '末' = top line (一 yī) + tree (木 mù), the tip of a tree means the very end of the week!",
+            tipZh: "“周”由外框构件与“吉”构成，一周循环一周；“末”不作强行拆解。",
+            tipEn: "'周' has outer frame and 吉 for a week cycle; '末' is kept whole.",
             collocations: ["这个周末", "周末计划", "周末去哪儿放松"],
             chars: [
-              { char: "周", bricks: [{ part: "冂", py: "jiōng", label: "cycle (一周边框)", color: "brick-blue" }, { part: "吉", py: "jí", label: "good days (好日子)", color: "brick-green" }] },
-              { char: "末", bricks: [{ part: "一", py: "yī", label: "top tip (树梢顶端)", color: "brick-yellow" }, { part: "木", py: "mù", label: "tree (树木)", color: "brick-orange" }] }
+              { char: "周", bricks: [{ part: "冂", py: "jiōng", label: "框部", color: "brick-blue" }, { part: "吉", py: "jí", label: "吉", color: "brick-green" }] },
+              { char: "末", bricks: [] }
             ]
           },
           {
             word: "放松", pinyin: "fàng sōng", en: "to relax; to unwind",
             tipZh: "“放” = 方(fāng) + 攵(pū)，打开心扉放飞；“松” = 木(mù) + 公(gōng)，像在松树林里深呼吸一样轻松。",
-            tipEn: "'放' = direction (方 fāng) + action (攵 pū), letting go freely; '松' = tree (木 mù) + public/open (公 gōng), relaxing like breathing in a pine forest!",
+            tipEn: "'放' = open (方 fāng) + action (攵 pū), letting go freely; '松' = pine tree (木 mù) + ease (公 gōng), relaxing like a breeze in the pines!",
             collocations: ["放松一下", "很放松", "周末在家放松"],
             chars: [
-              { char: "放", bricks: [{ part: "方", py: "fāng", label: "open (四面八方)", color: "brick-purple" }, { part: "攵", py: "pū", label: "action (放开手)", color: "brick-blue" }] },
-              { char: "松", bricks: [{ part: "木", py: "mù", label: "pine tree (木字旁)", color: "brick-green" }, { part: "公", py: "gōng", label: "open/easy (轻松)", color: "brick-yellow" }] }
+              { char: "放", bricks: [{ part: "方", py: "fāng", label: "方", color: "brick-purple" }, { part: "攵", py: "pū", label: "反文旁", color: "brick-blue" }] },
+              { char: "松", bricks: [{ part: "木", py: "mù", label: "木字旁", color: "brick-green" }, { part: "公", py: "gōng", label: "公", color: "brick-yellow" }] }
             ]
           },
           {
             word: "露营", pinyin: "lù yíng", en: "camping",
-            tipZh: "“露” = 雨(yǔ) + 路(lù)，清晨路边草叶上的露水；“营” = 艹(cǎo) + 冖(mì) + 吕(lǚ)，草地上支起帐篷的营地。",
-            tipEn: "'露' = rain (雨 yǔ) + road (路 lù), morning dew along the road; '营' = grass (艹 cǎo) + roof (冖 mì) + twin tents (吕 lǚ), tents pitched on the grass!",
+            tipZh: "“露” = 雨(yǔ) + 路(lù)，路边草叶上的露水；“营”由草字头、宝盖头与“吕”组成，草地上搭起营地。",
+            tipEn: "'露' = rain/dew (雨 yǔ) + road (路 lù); '营' combines grass/roof parts and 吕 for a camp on the grass!",
             collocations: ["去露营", "草地露营", "晚上一起去露营吧"],
             chars: [
-              { char: "露", bricks: [{ part: "雨", py: "yǔ", label: "rain/dew (雨字头)", color: "brick-blue" }, { part: "路", py: "lù", label: "road (路边露珠)", color: "brick-green" }] },
-              { char: "营", bricks: [{ part: "艹+冖", py: "cǎo·mì", label: "grass & roof (草地帐篷)", color: "brick-orange" }, { part: "吕", py: "lǚ", label: "twin rooms (双人营房)", color: "brick-yellow" }] }
+              { char: "露", bricks: [{ part: "雨", py: "yǔ", label: "雨字头", color: "brick-blue" }, { part: "路", py: "lù", label: "路", color: "brick-green" }] },
+              { char: "营", bricks: [{ part: "艹+冖", py: "cǎo·mì", label: "上构件", color: "brick-orange" }, { part: "吕", py: "lǚ", label: "下构件", color: "brick-yellow" }] }
             ]
           },
           {
             word: "帐篷", pinyin: "zhàng péng", en: "tent",
-            tipZh: "“帐” = 巾(jīn) + 长(cháng)，长长的布幔；“篷” = ⺮(zhú) + 逢(féng)，竹竿撑起的遮风篷布。",
-            tipEn: "'帐' = cloth (巾 jīn) + long (长 cháng), long fabric canopy; '篷' = bamboo (⺮ zhú) + meet (逢 féng), bamboo poles holding up a shelter!",
+            tipZh: "“帐” = 巾(jīn) + 长(cháng)，长长的布幔；“篷” = ⺮(zhú) + 逢(féng)，撑起的遮风篷布。",
+            tipEn: "'帐' = cloth (巾 jīn) + long (长 cháng), fabric canopy; '篷' = bamboo (⺮ zhú) + meet (逢 féng), tent shelter!",
             collocations: ["搭帐篷", "小帐篷", "在帐篷里聊天"],
             chars: [
-              { char: "帐", bricks: [{ part: "巾", py: "jīn", label: "cloth (布幔)", color: "brick-purple" }, { part: "长", py: "cháng", label: "long (长布)", color: "brick-blue" }] },
-              { char: "篷", bricks: [{ part: "⺮", py: "zhú", label: "bamboo (竹字头)", color: "brick-green" }, { part: "逢", py: "féng", label: "canopy (篷顶)", color: "brick-orange" }] }
+              { char: "帐", bricks: [{ part: "巾", py: "jīn", label: "巾字旁", color: "brick-purple" }, { part: "长", py: "cháng", label: "长", color: "brick-blue" }] },
+              { char: "篷", bricks: [{ part: "⺮", py: "zhú", label: "竹字头", color: "brick-green" }, { part: "逢", py: "féng", label: "逢", color: "brick-orange" }] }
             ]
           },
           {
             word: "电影", pinyin: "diàn yǐng", en: "movie; film",
-            tipZh: "“电” = 日(rì) + 乚(yǐn)，闪电般的电流；“影” = 景(jǐng) + 彡(shān)，光线照出的画面影子。",
-            tipEn: "'电' = sun/box (日 rì) + lightning tail (乚 yǐn), electric spark; '影' = scenery (景 jǐng) + light rays (彡 shān), projected images on screen!",
+            tipZh: "“电”不作强行拆解；“影” = 景(jǐng) + 彡(shān)，银幕上投射出的画面光影。",
+            tipEn: "'电' is kept whole; '影' = scenery (景 jǐng) + light rays (彡 shān), projected movie scenes!",
             collocations: ["看电影", "恐怖电影", "这部电影一点儿也不无聊"],
-            chars: [{ char: "影", bricks: [{ part: "景", py: "jǐng", label: "scenery (风景画面)", color: "brick-yellow" }, { part: "彡", py: "shān", label: "light rays (三撇光线)", color: "brick-purple" }] }]
+            chars: [
+              { char: "电", bricks: [] },
+              { char: "影", bricks: [{ part: "景", py: "jǐng", label: "景", color: "brick-yellow" }, { part: "彡", py: "shān", label: "三撇", color: "brick-purple" }] }
+            ]
           },
           {
             word: "零食", pinyin: "líng shí", en: "snacks",
-            tipZh: "“零” = 雨(yǔ) + 令(lìng)，零星小点；“食” = 人(rén) + 良(liáng)，人们爱吃的美味食物。",
-            tipEn: "'零' = rain (雨 yǔ) + small drop (令 lìng), little bite-sized bits; '食' = person (人 rén) + good (良 liáng), tasty food people love!",
+            tipZh: "“零” = 雨(yǔ) + 令(lìng)，零星小点心；“食”不作强行拆解。",
+            tipEn: "'零' = raindrop/small bit (雨 yǔ + 令 lìng) for little snacks; '食' is kept whole.",
             collocations: ["买零食", "吃零食", "带一大包零食"],
             chars: [
-              { char: "零", bricks: [{ part: "雨", py: "yǔ", label: "raindrops (小雨点)", color: "brick-blue" }, { part: "令", py: "lìng", label: "bits (零星小块)", color: "brick-yellow" }] },
-              { char: "食", bricks: [{ part: "人", py: "rén", label: "person (人字头)", color: "brick-orange" }, { part: "良", py: "liáng", label: "tasty (美味)", color: "brick-red" }] }
+              { char: "零", bricks: [{ part: "雨", py: "yǔ", label: "雨字头", color: "brick-blue" }, { part: "令", py: "lìng", label: "令", color: "brick-yellow" }] },
+              { char: "食", bricks: [] }
             ]
           },
           {
             word: "星星", pinyin: "xīng xing", en: "stars",
-            tipZh: "“星” = 日(rì) + 生(shēng)，夜空中像小太阳一样亮晶晶生出来的星光。",
-            tipEn: "'星' = sun (日 rì) + born (生 shēng) — tiny suns born in the sparkling night sky!",
+            tipZh: "“星” = 日(rì) + 生(shēng)，夜空中亮晶晶闪烁的小星星。",
+            tipEn: "'星' = light (日 rì) + born (生 shēng) — twinkling stars in the night sky!",
             collocations: ["看星星", "满天星星", "晚上的星星真亮"],
-            chars: [{ char: "星", bricks: [{ part: "日", py: "rì", label: "sun/light (发光体)", color: "brick-yellow" }, { part: "生", py: "shēng", label: "born (夜空生出)", color: "brick-purple" }] }]
+            chars: [{ char: "星", bricks: [{ part: "日", py: "rì", label: "日", color: "brick-yellow" }, { part: "生", py: "shēng", label: "生", color: "brick-purple" }] }]
           },
           {
             word: "舒服", pinyin: "shū fu", en: "comfortable; cozy",
-            tipZh: "“舒” = 舍(shě) + 予(yǔ)，住进小屋子里被人照顾得舒舒服服；“服” = 月(yuè) + 卩(jié) + 又(yòu)。",
-            tipEn: "'舒' = cottage (舍 shě) + give (予 yǔ), feeling cozy and cared for inside a cottage; '服' = body (月 yuè) + ease (卩+又), total comfort!",
+            tipZh: "“舒” = 舍(shě) + 予(yǔ)，住进小屋子里感到舒舒服服。",
+            tipEn: "'舒' = cottage (舍 shě) + give (予 yǔ), feeling cozy and comfortable!",
             collocations: ["很舒服", "一点儿也不舒服", "吹着风真舒服"],
-            chars: [{ char: "舒", bricks: [{ part: "舍", py: "shě", label: "cottage (小屋)", color: "brick-green" }, { part: "予", py: "yǔ", label: "give (给予舒适)", color: "brick-blue" }] }]
+            chars: [{ char: "舒", bricks: [{ part: "舍", py: "shě", label: "舍", color: "brick-green" }, { part: "予", py: "yǔ", label: "予", color: "brick-blue" }] }]
           },
           {
             word: "决定", pinyin: "jué dìng", en: "to decide; decision",
-            tipZh: "“决” = 冫(bīng) + 夬(guài)，破冰而出不再犹豫；“定” = 宀(mián) + 疋(shū)，钉牢拍板！",
-            tipEn: "'决' = ice (冫 bīng) + break through (夬 guài), breaking the ice without hesitation; '定' = roof (宀 mián) + settle (疋 shū), locking in the plan!",
+            tipZh: "“决” = 冫(bīng) + 夬(guài)，果断下定决心；“定” = 宀(mián) + 疋(shū)，钉牢拍板。",
+            tipEn: "'决' = ice/break (冫 bīng + 夬 guài), decisive; '定' = roof/settle (宀 mián + 疋 shū), locked in!",
             collocations: ["做决定", "就这么决定了", "我还没决定呢"],
             chars: [
-              { char: "决", bricks: [{ part: "冫", py: "bīng", label: "ice (两点水)", color: "brick-blue" }, { part: "夬", py: "guài", label: "break open (果断破冰)", color: "brick-orange" }] },
-              { char: "定", bricks: [{ part: "宀", py: "mián", label: "roof (宝盖头)", color: "brick-purple" }, { part: "疋", py: "shū", label: "settle (钉牢确定)", color: "brick-green" }] }
+              { char: "决", bricks: [{ part: "冫", py: "bīng", label: "两点水", color: "brick-blue" }, { part: "夬", py: "guài", label: "夬", color: "brick-orange" }] },
+              { char: "定", bricks: [{ part: "宀", py: "mián", label: "宝盖头", color: "brick-purple" }, { part: "疋", py: "shū", label: "疋", color: "brick-green" }] }
             ]
           },
           {
             word: "想", pinyin: "xiǎng", en: "to want; to think",
-            tipZh: "“想” = 相(xiāng) + 心(xīn)，心里已经有画面和主意了！",
-            tipEn: "'想' = image (相 xiāng) + heart (心 xīn) — picturing a fun plan right inside your heart!",
+            tipZh: "“想” = 相(xiāng) + 心(xīn)，心里浮现出画面和想法。",
+            tipEn: "'想' = image (相 xiāng) + heart (心 xīn) — picturing a plan in your heart!",
             collocations: ["我想去露营", "一点儿也不想动", "你想看什么电影"],
-            chars: [{ char: "想", bricks: [{ part: "相", py: "xiāng", label: "image (画面)", color: "brick-purple" }, { part: "心", py: "xīn", label: "heart (心底)", color: "brick-red" }] }]
+            chars: [{ char: "想", bricks: [{ part: "相", py: "xiāng", label: "相", color: "brick-purple" }, { part: "心", py: "xīn", label: "心字底", color: "brick-red" }] }]
           }
         ],
         lessonText: [
@@ -2329,10 +2278,10 @@
           { id: "m6", parts: [{ part: "冫", py: "bīng" }, { part: "夬", py: "guài" }], target: "决" }
         ],
         spotDiffs: [
-          { prompt: "Which one is 营 (camp, 艹 over 吕)?", options: ["营", "宫"], answer: "营" },
-          { prompt: "Which one is 影 (film/shadow, with 彡 rays on right)?", options: ["影", "景"], answer: "影" },
-          { prompt: "Which one is 决 (decide, with ice radical 冫)?", options: ["决", "快"], answer: "决" },
-          { prompt: "Which one is 舒 (cozy/relax, with 予 on right)?", options: ["舒", "抒"], answer: "舒" }
+          { prompt: "Which one is 营?", options: ["营", "宫"], answer: "营" },
+          { prompt: "Which one is 影?", options: ["影", "景"], answer: "影" },
+          { prompt: "Which one is 决?", options: ["决", "快"], answer: "决" },
+          { prompt: "Which one is 舒?", options: ["舒", "抒"], answer: "舒" }
         ],
         wordCompounds: [
           { char: "露", pinyin: "lù", words: ["露营", "露水", "去露营", "草地露营"] },
@@ -2343,16 +2292,16 @@
           { char: "决", pinyin: "jué", words: ["决定", "解决", "做决定", "就这么决定了"] }
         ],
         grammar: {
-          title: "Complete Negation · 完全否定：“一……也/都 + 不/没……” & “一点儿也/都 + 不/没……”",
+          title: "完全否定：“一……也/都 + 不/没……” & “一点儿也/都 + 不/没……”",
           formulas: [
-            "一点儿 + 也/都 + 不/没 + Adj / Verb (not ... at all)",
-            "一 + Measure Word + Noun + 也/都 + 没 + Verb (never done even once)"
+            "一点儿 + 也/都 + 不/没 + Adj / Verb",
+            "一 + 量词 + 名词 + 也/都 + 不/没 + Verb"
           ],
           questions: [
-            { tag: "Weekend Mood", prompt: "考完试了，我 ________ ！", meaning: "Exams are over—I'm not nervous at all!", hint: "语序：一点儿 + 也 + 不 + 紧张", tiles: ["一点儿", "也", "不", "紧张"], answer: "一点儿也不紧张" },
-            { tag: "First Time", prompt: "我 ________ 过，这个周末一定要试试！", meaning: "I've never been camping even once—let's try it this weekend!", hint: "语序：一次 + 露营 + 也没 + 去过", tiles: ["一次", "露营", "也没", "去过"], answer: "一次露营也没去过" },
-            { tag: "Outdoors", prompt: "天气这么好，我 ________ 。", meaning: "The weather is so nice; I don't want to stay at home at all.", hint: "语序：一点儿 + 也不想 + 待在家里", tiles: ["一点儿", "也不想", "待在家里"], answer: "一点儿也不想待在家里" },
-            { tag: "Snacks", prompt: "刚才带的薯片太好吃了，现在 ________ 。", meaning: "The potato chips we brought were so good—there isn't a single piece left now!", hint: "语序：一片 + 也 + 没有了", tiles: ["一片", "也", "没有了"], answer: "一片也没有了" }
+            { tag: "句式 1", prompt: "考完试了，我 ________ ！", meaning: "Exams are over—I'm not nervous at all!", hint: "语序：一点儿 + 也 + 不 + 紧张", tiles: ["一点儿", "也", "不", "紧张"], answer: "一点儿也不紧张" },
+            { tag: "句式 2", prompt: "我 ________ 过，这个周末一定要试试！", meaning: "I've never been camping even once—let's try it this weekend!", hint: "语序：一次 + 露营 + 也没 + 去过", tiles: ["一次", "露营", "也没", "去过"], answer: "一次露营也没去过" },
+            { tag: "句式 3", prompt: "天气这么好，我 ________ 。", meaning: "The weather is so nice; I don't want to stay at home at all.", hint: "语序：一点儿 + 也不想 + 待在家里", tiles: ["一点儿", "也不想", "待在家里"], answer: "一点儿也不想待在家里" },
+            { tag: "句式 4", prompt: "刚才带的薯片太好吃了，现在 ________ 。", meaning: "The potato chips we brought were so good—there isn't a single piece left now!", hint: "语序：一片 + 也 + 没有了", tiles: ["一片", "也", "没有了"], answer: "一片也没有了" }
           ],
           wordBankFill: {
             bank: ["周末", "放松", "露营", "舒服", "决定"],
@@ -2370,15 +2319,15 @@
           ]
         },
         chat: {
-          sceneTitle: "💬 周五放学 · Weekend Camping Chat",
+          sceneTitle: "周五放学 · Weekend Camping",
           exitKeywords: ["周末", "放松", "一点儿也不"],
           messages: [
-            { sender: "A", name: "Teacher", text: "终于到周末啦！你想怎么放松一下？" },
-            { sender: "B", name: "Student", text: "这周天气这么好，我一点儿也不想待在家里！" },
-            { sender: "A", name: "Teacher", text: "那咱们去草地露营怎么样？搭帐篷、吃零食！" },
-            { sender: "B", name: "Student", text: "太棒了！我一次露营也没去过，晚上还能看星星。" },
-            { sender: "A", name: "Teacher", text: "对，吹着晚风聊聊天，一定特别舒服！" },
-            { sender: "B", name: "Student", text: "就这么决定了，我现在就去买零食！" }
+            { sender: "A", name: "Speaker A", text: "终于到周末啦！你想怎么放松一下？" },
+            { sender: "B", name: "Speaker B", text: "这周天气这么好，我一点儿也不想待在家里！" },
+            { sender: "A", name: "Speaker A", text: "那咱们去草地露营怎么样？搭帐篷、吃零食！" },
+            { sender: "B", name: "Speaker B", text: "太棒了！我一次露营也没去过，晚上还能看星星。" },
+            { sender: "A", name: "Speaker A", text: "对，吹着晚风聊聊天，一定特别舒服！" },
+            { sender: "B", name: "Speaker B", text: "就这么决定了，我现在就去买零食！" }
           ]
         }
       }
@@ -2390,8 +2339,11 @@
     let hideTrans = false;
     let hideTextPy = false;
     let hideTextTrans = false;
+    let hideChatPy = false;
+    let hideChatTrans = false;
+    let questionsPaneOpen = false;
+    let exitTicketPaneOpen = false;
 
-    // Attached screenshots list: [{ mimeType: "image/png", base64: "..." }]
     let attachedScreenshots = [];
 
     let selectedClueId = null;
@@ -2423,6 +2375,8 @@
     let chatMaskMode = "none";
 
     window.addEventListener("DOMContentLoaded", () => {
+      document.title = "HSK学习";
+
       const savedProvider = localStorage.getItem("saved_modelProvider");
       if (savedProvider) {
         const provSelect = document.getElementById("modelProvider");
@@ -2439,6 +2393,7 @@
       setupDropzone();
       setupScreenshotPaste();
       updateScriptButtons();
+      updateSpeechButton();
       renderAllModules();
       fillBuilderTextareaFromLesson(currentLesson);
     });
@@ -2449,11 +2404,22 @@
     });
 
     document.addEventListener("keydown", (e) => {
-      const overlay = document.getElementById("legoModalOverlay");
-      if (!overlay.classList.contains("open")) return;
-      if (e.key === "Escape") closeLegoModal();
-      if (e.key === "ArrowLeft") navigateModal(-1);
-      if (e.key === "ArrowRight") navigateModal(1);
+      const legoOverlay = document.getElementById("legoModalOverlay");
+      if (legoOverlay.classList.contains("open")) {
+        if (e.key === "Escape") closeLegoModal();
+        if (e.key === "ArrowLeft") navigateModal(-1);
+        if (e.key === "ArrowRight") navigateModal(1);
+        return;
+      }
+      const chatOverlay = document.getElementById("chatModalOverlay");
+      if (chatOverlay.classList.contains("open") && e.key === "Escape") {
+        closeChatModal();
+        return;
+      }
+      const textOverlay = document.getElementById("textStudyModalOverlay");
+      if (textOverlay.classList.contains("open") && e.key === "Escape") {
+        closeTextStudyModal();
+      }
     });
 
     function loadPresetLesson(key) {
@@ -2463,7 +2429,7 @@
       document.getElementById("presetBtn5").classList.toggle("active", key === "lesson5");
       renderAllModules();
       fillBuilderTextareaFromLesson(currentLesson);
-      showToast(`Loaded: ${convertScript(currentLesson.lessonTitle)}`);
+      showToast(`已切换：${convertScript(currentLesson.lessonTitle)}`);
     }
 
     function fillBuilderTextareaFromLesson(lesson) {
@@ -2485,8 +2451,8 @@
     }
 
     function renderAllModules() {
-      document.getElementById("headerLessonTitle").textContent = convertScript(currentLesson.lessonTitle);
-      document.getElementById("headerStudentTag").textContent = `${convertScript(currentLesson.targetStudentProfile)} · Interactive Chinese Lesson`;
+      document.getElementById("headerLessonTitle").textContent = "HSK学习";
+      document.getElementById("headerSubtitle").textContent = convertScript(currentLesson.lessonTitle);
 
       renderFlashcards();
       renderTextStudy();
@@ -2504,13 +2470,16 @@
     }
 
     function speak(text, onEndCallback = null) {
-      if (!("speechSynthesis" in window)) {
-        showToast("Audio not supported in this browser");
+      if (!speechEnabled || !("speechSynthesis" in window)) {
         if (onEndCallback) onEndCallback();
         return;
       }
       window.speechSynthesis.cancel();
       const cleanText = convertScript(String(text || "")).replace(/[（(][^）)]*[）)]/g, "").trim();
+      if (!cleanText) {
+        if (onEndCallback) onEndCallback();
+        return;
+      }
       const utter = new SpeechSynthesisUtterance(cleanText);
       utter.lang = scriptMode === "trad" ? "zh-TW" : "zh-CN";
       utter.rate = parseFloat(document.getElementById("rateSlider").value) || 0.65;
@@ -2565,6 +2534,195 @@
       return `<path d="${d}" class="${className}" />`;
     }
 
+    function convertScript(str) {
+      if (!str) return "";
+      const map = scriptMode === "trad" ? SIMP_TO_TRAD : TRAD_TO_SIMP;
+      return Array.from(String(str)).map(ch => map[ch] || ch).join("");
+    }
+
+    function toggleScriptMode() {
+      scriptMode = scriptMode === "simp" ? "trad" : "simp";
+      updateScriptButtons();
+      renderAllModules();
+      if (document.getElementById("legoModalOverlay").classList.contains("open")) {
+        renderLegoModalContent();
+      }
+      showToast(scriptMode === "trad" ? "🈶 繁体中文" : "🈶 简体中文");
+    }
+
+    function updateScriptButtons() {
+      const btn = document.getElementById("scriptToggleBtn");
+      const mBtn = document.getElementById("modalScriptBtn");
+      const label = scriptMode === "trad" ? "🈶 繁简：繁体" : "🈶 繁简：简体";
+      if (btn) {
+        btn.textContent = label;
+        btn.classList.toggle("trad", scriptMode === "trad");
+      }
+      if (mBtn) {
+        mBtn.textContent = scriptMode === "trad" ? "🈶 繁体" : "🈶 简体";
+      }
+    }
+
+    function toggleSpeechEnabled() {
+      speechEnabled = !speechEnabled;
+      updateSpeechButton();
+      if (!speechEnabled && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      showToast(speechEnabled ? "🔊 朗读已开启" : "🔇 朗读已关闭");
+    }
+
+    function updateSpeechButton() {
+      const btn = document.getElementById("speechToggleBtn");
+      if (!btn) return;
+      btn.textContent = speechEnabled ? "🔊 朗读：开" : "🔇 朗读：关";
+      btn.classList.toggle("muted", !speechEnabled);
+    }
+
+    function getVocabTranslation(item) {
+      if (targetLang === "en") return item.en || "";
+      if (item.translations && item.translations[targetLang]) return item.translations[targetLang];
+      return item.en || "";
+    }
+
+    function getVocabTipTranslation(item) {
+      if (targetLang === "en") return item.tipEn || "";
+      if (item.tipTranslations && item.tipTranslations[targetLang]) return item.tipTranslations[targetLang];
+      return item.tipEn || "";
+    }
+
+    function getLineTranslation(line) {
+      if (targetLang === "en") return line.en || "";
+      if (line.translations && line.translations[targetLang]) return line.translations[targetLang];
+      return line.en || "";
+    }
+
+    function getGrammarMeaning(q) {
+      if (targetLang === "en") return q.meaning || "";
+      if (q.translations && q.translations[targetLang]) return q.translations[targetLang];
+      return q.meaning || "";
+    }
+
+    function getExitGuideText() {
+      if (targetLang === "en") {
+        return "Try making 1–2 sentences using the keywords below before class ends:";
+      }
+      return currentLesson.exitGuideTranslated || "请用下方关键词造 1–2 句对话练习：";
+    }
+
+    async function changeTargetLang(lang) {
+      targetLang = lang;
+      if (lang === "en") {
+        renderAllModules();
+        if (document.getElementById("legoModalOverlay").classList.contains("open")) {
+          renderLegoModalContent();
+        }
+        showToast("🌐 已切换为内置英文");
+        return;
+      }
+
+      const alreadyTranslated = currentLesson.vocab?.some(v => v.translations && v.translations[lang]);
+      if (alreadyTranslated) {
+        renderAllModules();
+        if (document.getElementById("legoModalOverlay").classList.contains("open")) {
+          renderLegoModalContent();
+        }
+        showToast(`🌐 已切换到 ${LANG_LABELS[lang] || lang}`);
+        return;
+      }
+
+      if (!document.getElementById("apiKeyInput").value.trim()) {
+        renderAllModules();
+        showToast(`请先填入 API Key，再点击「按所选语言翻译」生成 ${LANG_LABELS[lang] || lang} 翻译`);
+        return;
+      }
+
+      await translateCurrentLessonToSelectedLang();
+    }
+
+    async function translateCurrentLessonToSelectedLang() {
+      const lang = targetLang;
+      const langName = LANG_LABELS[lang] || lang;
+      if (lang === "en") {
+        renderAllModules();
+        showToast("当前为内置英文版");
+        return;
+      }
+
+      const btn = document.getElementById("aiTranslateBtn");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = `⏳ 翻译为${langName}...`;
+      }
+
+      try {
+        const payload = {
+          vocab: currentLesson.vocab.map(v => ({ word: v.word, en: v.en, tip: v.tipEn || v.tipZh || "" })),
+          lessonText: (currentLesson.lessonText || []).map(l => ({ hanzi: l.hanzi, en: l.en })),
+          chatMessages: (currentLesson.chat?.messages || []).map(m => ({ text: m.text })),
+          grammarMeanings: (currentLesson.grammar?.questions || []).map(q => q.meaning || q.answer),
+          exitGuide: "Try making 1–2 sentences using the keywords below before class ends:"
+        };
+
+        const raw = await callUnifiedAI(
+          `Translate all items below accurately into "${langName}". Return pure JSON only:
+{"vocabTrans":["..."],"vocabTipTrans":["..."],"lineTrans":["..."],"chatTrans":["..."],"grammarTrans":["..."],"exitGuide":"..."}
+
+${JSON.stringify(payload)}`,
+          "You are a professional multilingual Chinese teaching assistant. Return strictly valid JSON only.",
+          true
+        );
+
+        const parsed = parseJsonSafely(raw);
+        if (Array.isArray(parsed.vocabTrans)) {
+          currentLesson.vocab.forEach((v, idx) => {
+            v.translations = v.translations || {};
+            if (parsed.vocabTrans[idx]) v.translations[lang] = parsed.vocabTrans[idx];
+          });
+        }
+        if (Array.isArray(parsed.vocabTipTrans)) {
+          currentLesson.vocab.forEach((v, idx) => {
+            v.tipTranslations = v.tipTranslations || {};
+            if (parsed.vocabTipTrans[idx]) v.tipTranslations[lang] = parsed.vocabTipTrans[idx];
+          });
+        }
+        if (Array.isArray(parsed.lineTrans)) {
+          (currentLesson.lessonText || []).forEach((l, idx) => {
+            l.translations = l.translations || {};
+            if (parsed.lineTrans[idx]) l.translations[lang] = parsed.lineTrans[idx];
+          });
+        }
+        if (Array.isArray(parsed.chatTrans) && currentLesson.chat?.messages) {
+          currentLesson.chat.messages.forEach((m, idx) => {
+            m.translations = m.translations || {};
+            if (parsed.chatTrans[idx]) m.translations[lang] = parsed.chatTrans[idx];
+          });
+        }
+        if (Array.isArray(parsed.grammarTrans)) {
+          (currentLesson.grammar?.questions || []).forEach((q, idx) => {
+            q.translations = q.translations || {};
+            if (parsed.grammarTrans[idx]) q.translations[lang] = parsed.grammarTrans[idx];
+          });
+        }
+        if (parsed.exitGuide) {
+          currentLesson.exitGuideTranslated = parsed.exitGuide;
+        }
+
+        renderAllModules();
+        if (document.getElementById("legoModalOverlay").classList.contains("open")) {
+          renderLegoModalContent();
+        }
+        showToast(`✅ 已生成 ${langName} 翻译`);
+      } catch (err) {
+        showToast(`翻译失败：${err.message}`);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "🌐 按所选语言翻译";
+        }
+      }
+    }
+
     // 1. Flashcards & Full-Screen LEGO Modal
     function toggleCardDisplay(type) {
       const grid = document.getElementById("cardsGrid");
@@ -2572,13 +2730,13 @@
         hidePinyin = !hidePinyin;
         grid.classList.toggle("hide-pinyin", hidePinyin);
         const btn = document.getElementById("togglePinyinBtn");
-        btn.textContent = hidePinyin ? "🙈 拼音 Hidden" : "👁️ 拼音 Pinyin";
+        btn.textContent = hidePinyin ? "🙈 拼音" : "👁️ 拼音";
         btn.classList.toggle("off", hidePinyin);
       } else {
         hideTrans = !hideTrans;
         grid.classList.toggle("hide-en", hideTrans);
         const btn = document.getElementById("toggleEnBtn");
-        btn.textContent = hideTrans ? "🙈 译文 Hidden" : "👁️ 译文 Meaning";
+        btn.textContent = hideTrans ? "🙈 译文" : "👁️ 译文";
         btn.classList.toggle("off", hideTrans);
       }
     }
@@ -2592,7 +2750,7 @@
           <div class="flashcard" onclick="openLegoModal(${idx})">
             <div class="card-top-row">
               <span class="card-num">#${idx + 1}</span>
-              <button class="audio-mini-btn" title="Slow Audio / 慢速朗读" onclick="event.stopPropagation(); speak('${escapeQuotes(displayWord)}')">🔊</button>
+              <button class="audio-mini-btn" title="朗读" onclick="event.stopPropagation(); speak('${escapeQuotes(displayWord)}')">🔊</button>
             </div>
             <div>
               <div class="fc-pinyin">${item.pinyin}</div>
@@ -2636,9 +2794,10 @@
       const displayWord = convertScript(item.word);
       const displayTrans = getVocabTranslation(item);
       const displayTipZh = convertScript(item.tipZh || "");
-      const displayTipEn = item.tipEn ? `${targetLang.toUpperCase()}: ${item.tipEn}` : "";
+      const tipTrans = getVocabTipTranslation(item);
+      const displayTipEn = tipTrans ? `${targetLang.toUpperCase()}: ${tipTrans}` : "";
 
-      document.getElementById("modalCounterText").textContent = `生词卡片 ${currentModalIdx + 1} / ${total} · LEGO Character Lab`;
+      document.getElementById("modalCounterText").textContent = `生词卡片 ${currentModalIdx + 1} / ${total}`;
       document.getElementById("modalHanzi").textContent = displayWord;
       document.getElementById("modalPinyin").textContent = item.pinyin;
       document.getElementById("modalEn").textContent = displayTrans;
@@ -2648,39 +2807,51 @@
       document.getElementById("modalPrevBtn").textContent = `⬅️ 上一张：${convertScript(prevItem.word)}`;
       document.getElementById("modalNextBtn").textContent = `下一张：${convertScript(nextItem.word)} ➡️`;
 
-      const charsList = item.chars || [];
+      const charsList = (item.chars || []).filter(isValidDecomposableChar);
       const charsContainer = document.getElementById("legoCharsContainer");
-      charsContainer.classList.toggle("single-char", charsList.length === 1);
 
-      charsContainer.innerHTML = charsList.map((cObj, cIndex) => {
-        const displayChar = convertScript(cObj.char);
-        const bricksHtml = (cObj.bricks || []).map((b, bIdx) => {
-          const delay = (cIndex * 0.14 + bIdx * 0.11).toFixed(2);
-          const plusSign = bIdx > 0 ? `<span class="lego-operator">+</span>` : "";
-          const pyBadge = b.py ? `<span class="lego-brick-py">(${b.py})</span>` : "";
-          return `
-            ${plusSign}
-            <div class="lego-brick-unit" style="animation-delay: ${delay}s;">
-              <div class="lego-brick ${b.color || 'brick-blue'}">
-                <span>${convertScript(b.part)}</span>${pyBadge}
+      if (!charsList.length) {
+        charsContainer.classList.remove("single-char");
+        charsContainer.innerHTML = `
+          <div class="lego-no-split-card">
+            <div style="font-size: 46px; font-family: var(--kaiti); font-weight: 700; color: #0f172a;">${displayWord}</div>
+            <div style="font-size: 16px; font-weight: 700; color: #475569;">当前词语/汉字不作部件拆解</div>
+            <div style="font-size: 13.5px; color: #64748b;">直接点击下方高频搭配与例句进行听读和语境练习。</div>
+          </div>
+        `;
+      } else {
+        charsContainer.classList.toggle("single-char", charsList.length === 1);
+        charsContainer.innerHTML = charsList.map((cObj, cIndex) => {
+          const displayChar = convertScript(cObj.char);
+          const validBricks = (cObj.bricks || []).filter(b => b && String(b.part || "").trim().length > 0);
+          const bricksHtml = validBricks.map((b, bIdx) => {
+            const delay = (cIndex * 0.14 + bIdx * 0.11).toFixed(2);
+            const plusSign = bIdx > 0 ? `<span class="lego-operator">+</span>` : "";
+            const pyBadge = b.py ? `<span class="lego-brick-py">(${b.py})</span>` : "";
+            return `
+              ${plusSign}
+              <div class="lego-brick-unit" style="animation-delay: ${delay}s;">
+                <div class="lego-brick ${b.color || 'brick-blue'}">
+                  <span>${convertScript(b.part)}</span>${pyBadge}
+                </div>
+                <span class="brick-meaning">${convertScript(b.label || "")}</span>
               </div>
-              <span class="brick-meaning">${convertScript(b.label || "")}</span>
+            `;
+          }).join("");
+
+          return `
+            <div class="lego-char-box">
+              <div class="lego-assembly-row">
+                ${bricksHtml}
+                <span class="lego-operator">=</span>
+                <div class="lego-result-wrap">
+                  <div class="lego-result-tile" title="点击单字发音" onclick="speak('${escapeQuotes(displayChar)}')">${displayChar}</div>
+                </div>
+              </div>
             </div>
           `;
         }).join("");
-
-        return `
-          <div class="lego-char-box">
-            <div class="lego-assembly-row">
-              ${bricksHtml}
-              <span class="lego-operator">=</span>
-              <div class="lego-result-wrap">
-                <div class="lego-result-tile" title="Tap for character sound / 点击单字发音" onclick="speak('${escapeQuotes(displayChar)}')">${displayChar}</div>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
+      }
 
       const collocBox = document.getElementById("modalCollocations");
       collocBox.innerHTML = (item.collocations || []).map(c => {
@@ -2694,54 +2865,93 @@
       if (item) speak(item.word);
     }
 
-    // 2. Text Study
-    function toggleTextDisplay(type) {
-      const list = document.getElementById("lessonTextList");
-      if (type === "py") {
-        hideTextPy = !hideTextPy;
-        list.classList.toggle("hide-text-py", hideTextPy);
-        const btn = document.getElementById("toggleTextPyBtn");
-        btn.textContent = hideTextPy ? "🙈 拼音 Hidden" : "👁️ 拼音 Pinyin";
-        btn.classList.toggle("off", hideTextPy);
-      } else {
-        hideTextTrans = !hideTextTrans;
-        list.classList.toggle("hide-text-en", hideTextTrans);
-        const btn = document.getElementById("toggleTextEnBtn");
-        btn.textContent = hideTextTrans ? "🙈 翻译 Hidden" : "👁️ 翻译 Translation";
-        btn.classList.toggle("off", hideTextTrans);
-      }
-    }
+    function renderAlignedRubySentence(hanziStr, fullPinyinStr) {
+      const aligned = alignSentencePinyin(hanziStr, fullPinyinStr);
+      const renderedText = aligned.map(tok => {
+        if (!tok.isHanzi) return escapeHtml(tok.ch);
+        const rtHtml = tok.py ? `<rt>${escapeHtml(tok.py)}</rt>` : `<rt></rt>`;
+        return `<ruby class="py-ruby">${escapeHtml(tok.ch)}${rtHtml}</ruby>`;
+      }).join("");
 
-    function highlightVocabInLine(sentence) {
-      let html = escapeHtml(convertScript(sentence));
+      let finalHtml = renderedText;
       const sortedVocab = currentLesson.vocab
         .map((v, idx) => ({ word: convertScript(v.word), idx }))
         .sort((a, b) => b.word.length - a.word.length);
 
       sortedVocab.forEach(({ word, idx }) => {
         if (!word) return;
-        const safeWord = escapeRegex(escapeHtml(word));
-        const regex = new RegExp(safeWord, "g");
-        html = html.replace(
+        const wordChars = Array.from(word);
+        const rubyPattern = wordChars.map(c => {
+          const escC = escapeRegex(escapeHtml(c));
+          return `<ruby class="py-ruby">${escC}<rt>[^<]*</rt></ruby>`;
+        }).join("");
+        const regex = new RegExp(rubyPattern, "g");
+        finalHtml = finalHtml.replace(
           regex,
-          `<span class="vocab-highlight" title="Open LEGO breakdown for「${word}」" onclick="event.stopPropagation(); openLegoModal(${idx})">${word}</span>`
+          match => `<span class="vocab-highlight" title="查看「${word}」拆解" onclick="event.stopPropagation(); openLegoModal(${idx})">${match}</span>`
         );
       });
-      return html;
+
+      return finalHtml;
+    }
+
+    // 2. Full-Screen Text Study Modal
+    function openTextStudyModal() {
+      questionsPaneOpen = false;
+      syncQuestionsPaneState();
+      renderTextStudy();
+      document.getElementById("textStudyModalOverlay").classList.add("open");
+    }
+
+    function closeTextStudyModal() {
+      document.getElementById("textStudyModalOverlay").classList.remove("open");
+    }
+
+    function toggleQuestionsPane() {
+      questionsPaneOpen = !questionsPaneOpen;
+      syncQuestionsPaneState();
+    }
+
+    function syncQuestionsPaneState() {
+      const bodyEl = document.getElementById("textModalBody");
+      const btnEl = document.getElementById("toggleQuestionsBtn");
+      if (bodyEl) bodyEl.classList.toggle("with-questions", questionsPaneOpen);
+      if (btnEl) {
+        btnEl.textContent = questionsPaneOpen ? "🙈 收起问题" : "❓ 回答问题";
+      }
+    }
+
+    function toggleTextDisplay(type) {
+      const list = document.getElementById("lessonTextList");
+      if (type === "py") {
+        hideTextPy = !hideTextPy;
+        list.classList.toggle("hide-ruby", hideTextPy);
+        const btn = document.getElementById("toggleTextPyBtn");
+        btn.textContent = hideTextPy ? "🙈 拼音" : "👁️ 字上拼音 Ruby";
+        btn.classList.toggle("off", hideTextPy);
+      } else {
+        hideTextTrans = !hideTextTrans;
+        list.classList.toggle("hide-text-en", hideTextTrans);
+        const btn = document.getElementById("toggleTextEnBtn");
+        btn.textContent = hideTextTrans ? "🙈 译文" : "👁️ 译文";
+        btn.classList.toggle("off", hideTextTrans);
+      }
     }
 
     function renderTextStudy() {
+      const titleEl = document.getElementById("textModalLessonTitle");
+      if (titleEl) titleEl.textContent = convertScript(currentLesson.lessonTitle);
+
       const list = document.getElementById("lessonTextList");
       const lines = currentLesson.lessonText || [];
       list.innerHTML = lines.map((line, i) => `
         <div class="text-line-item" id="text-line-${i}">
           <span class="speaker-pill ${line.role === 'B' ? 'alt' : ''}">${convertScript(line.speaker || (line.role === 'B' ? 'B' : 'A'))}</span>
           <div class="line-body">
-            <div class="line-pinyin">${line.pinyin || ""}</div>
-            <div class="line-hanzi">${highlightVocabInLine(line.hanzi)}</div>
+            <div class="line-hanzi">${renderAlignedRubySentence(line.hanzi, line.pinyin)}</div>
             <div class="line-en">${escapeHtml(getLineTranslation(line))}</div>
           </div>
-          <button class="audio-mini-btn" title="Listen & shadow / 慢速跟读" onclick="speakTextLine(${i})">🔊</button>
+          <button class="audio-mini-btn" title="朗读" onclick="speakTextLine(${i})">🔊</button>
         </div>
       `).join("");
 
@@ -2754,17 +2964,17 @@
           <div class="comp-q-card">
             <div class="comp-q-title">
               <span>${qText}</span>
-              <button class="audio-mini-btn" title="Listen to question / 朗读问题" onclick="speak('${escapeQuotes(qText)}')">🔊</button>
+              <button class="audio-mini-btn" title="朗读问题" onclick="speak('${escapeQuotes(qText)}')">🔊</button>
             </div>
             ${qObj.qPy ? `<div class="comp-q-py">${qObj.qPy}</div>` : ""}
             ${qObj.qEn ? `<div class="comp-q-en">${escapeHtml(qObj.qEn)}</div>` : ""}
             <div style="margin-top: 10px; display: flex; gap: 8px;">
-              <button class="pill-toggle" onclick="toggleCompAnswer(${idx})">👁️ 揭晓答案 / Reveal Answer</button>
+              <button class="pill-toggle" onclick="toggleCompAnswer(${idx})">👁️ 揭晓答案</button>
             </div>
             <div id="comp-ans-${idx}" class="comp-ans-box">
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
                 <span>✅ ${ansText}</span>
-                <button class="audio-mini-btn" title="Listen to answer / 朗读答案" onclick="speak('${escapeQuotes(ansText)}')">🔊</button>
+                <button class="audio-mini-btn" title="朗读答案" onclick="speak('${escapeQuotes(ansText)}')">🔊</button>
               </div>
             </div>
           </div>
@@ -2811,7 +3021,7 @@
 
     // 3. Character Games
     function parseClueParts(pair) {
-      if (Array.isArray(pair.parts) && pair.parts.length) return pair.parts;
+      if (Array.isArray(pair.parts) && pair.parts.length >= 2) return pair.parts;
       if (pair.clue) {
         return String(pair.clue).split("+").map(chunk => {
           const m = chunk.trim().match(/^(.+?)\s*[（(]([^）)]+)[）)]$/);
@@ -2825,11 +3035,13 @@
       selectedClueId = null;
       selectedTargetChar = null;
       matchedIds = new Set();
-      const pairs = (currentLesson.matchPairs || []).map((p, i) => ({
-        ...p,
-        partsList: parseClueParts(p),
-        colorOffset: i * 2
-      }));
+      const pairs = (currentLesson.matchPairs || [])
+        .map((p, i) => ({
+          ...p,
+          partsList: parseClueParts(p),
+          colorOffset: i * 2
+        }))
+        .filter(p => p.partsList.length >= 2);
       shuffledClues = shuffleArray([...pairs]);
       shuffledTargets = shuffleArray([...pairs]);
       renderMatchGame();
@@ -2923,15 +3135,15 @@
       if (clueObj && convertScript(clueObj.target) === selectedTargetChar) {
         matchedIds.add(clueObj.id);
         const formulaText = parseClueParts(clueObj).map(x => convertScript(x.part)).join(" + ");
-        showToast(`🎉 Matched! ${formulaText} = ${selectedTargetChar}`);
+        showToast(`🎉 匹配成功：${formulaText} = ${selectedTargetChar}`);
         speak(selectedTargetChar);
         selectedClueId = null;
         selectedTargetChar = null;
         if (matchedIds.size === (currentLesson.matchPairs || []).length) {
-          setTimeout(() => showToast("🏆 All LEGO character pairs matched!"), 500);
+          setTimeout(() => showToast("🏆 全部配对完成！"), 500);
         }
       } else {
-        showToast("🤔 Try another pair!");
+        showToast("🤔 再试一次！");
         selectedClueId = null;
         selectedTargetChar = null;
       }
@@ -2939,7 +3151,7 @@
 
     function resetMatchGame() {
       initMatchGame();
-      showToast("🔄 Shuffled");
+      showToast("🔄 已洗牌");
     }
 
     function renderSpotGames() {
@@ -2967,10 +3179,10 @@
       if (chosen === answer) {
         btn.classList.add("correct");
         speak(answer);
-        showToast(`✅ Great job! ${answer}`);
+        showToast(`✅ 正确：${answer}`);
       } else {
         btn.classList.add("wrong");
-        showToast("❌ Look closely at the strokes and try again!");
+        showToast("❌ 再仔细看看字形！");
       }
     }
 
@@ -2999,7 +3211,7 @@
       }).join("");
     }
 
-    // 4. Standalone Chinese-English Matching Module
+    // 4. Standalone Matching Module
     function initEnZhMatch() {
       enzhSelectedId = null;
       enzhSelectedZh = null;
@@ -3020,7 +3232,7 @@
       const badge = document.getElementById("enzhProgressBadge");
 
       if (badge) {
-        badge.textContent = `Matched ${enzhMatchedIds.size} / ${enzhPairs.length}`;
+        badge.textContent = `${enzhMatchedIds.size} / ${enzhPairs.length}`;
       }
 
       meanCol.innerHTML = enzhShuffledMeans.map(item => {
@@ -3099,15 +3311,15 @@
       const meanObj = enzhPairs.find(p => p.id === enzhSelectedId);
       if (meanObj && meanObj.zh === enzhSelectedZh) {
         enzhMatchedIds.add(meanObj.id);
-        showToast(`🎉 Matched! ${enzhSelectedZh} = ${meanObj.meaning}`);
+        showToast(`🎉 匹配成功：${enzhSelectedZh} = ${meanObj.meaning}`);
         speak(enzhSelectedZh);
         enzhSelectedId = null;
         enzhSelectedZh = null;
         if (enzhMatchedIds.size === enzhPairs.length) {
-          setTimeout(() => showToast("🏆 All word pairs matched!"), 450);
+          setTimeout(() => showToast("🏆 全部匹配完成！"), 450);
         }
       } else {
-        showToast("🤔 Not a match yet—try again!");
+        showToast("🤔 再试一次！");
         enzhSelectedId = null;
         enzhSelectedZh = null;
       }
@@ -3115,7 +3327,7 @@
 
     function resetEnZhMatch() {
       initEnZhMatch();
-      showToast("🔄 Shuffled");
+      showToast("🔄 已洗牌");
     }
 
     // 5. Word Order & Grammar 3-Stage Training
@@ -3147,14 +3359,29 @@
       renderPatternTransforms();
     }
 
+    function normalizeGrammarTilesForQuestion(q) {
+      const targetStr = convertScript(q.answer || "").replace(/[，。！？、\s]/g, "");
+      const providedTiles = Array.isArray(q.tiles) ? q.tiles.map(t => convertScript(String(t).trim())).filter(Boolean) : [];
+      const joinedTiles = providedTiles.join("").replace(/[，。！？、\s]/g, "");
+
+      if (joinedTiles === targetStr && providedTiles.length > 0) {
+        return providedTiles;
+      }
+      if (targetStr) {
+        return Array.from(targetStr);
+      }
+      return providedTiles;
+    }
+
     function loadGrammarQuestion(idx) {
       const questions = currentLesson.grammar.questions || [];
       if (!questions.length) return;
       currentGrammarIdx = idx;
       const q = questions[idx];
+      const validTiles = normalizeGrammarTilesForQuestion(q);
 
       slotTiles = [];
-      bankTiles = shuffleArray(q.tiles.map((text, i) => ({ id: `${idx}-${i}`, text: convertScript(text) })));
+      bankTiles = shuffleArray(validTiles.map((text, i) => ({ id: `${idx}-${i}`, text })));
 
       document.getElementById("grammarProgressCounter").textContent = `${idx + 1} / ${questions.length}`;
       document.getElementById("grammarPromptText").textContent = convertScript(q.prompt);
@@ -3166,7 +3393,7 @@
 
       const hintBox = document.getElementById("grammarHintBox");
       hintBox.style.display = "none";
-      hintBox.textContent = `💡 Word Order Hint: ${convertScript(q.hint || "")}`;
+      hintBox.textContent = `💡 语序提示：${convertScript(q.hint || "")}`;
 
       const fb = document.getElementById("grammarFeedbackBox");
       fb.className = "grammar-feedback-box";
@@ -3180,7 +3407,7 @@
       const bankEl = document.getElementById("grammarWordBank");
 
       if (slotTiles.length === 0) {
-        slotEl.innerHTML = `<span style="color: #94a3b8; font-size: 16px;">Tap word tiles below in order to build the sentence...</span>`;
+        slotEl.innerHTML = `<span style="color: #94a3b8; font-size: 16px;">按顺序点击下方词块组成句子...</span>`;
       } else {
         slotEl.innerHTML = slotTiles.map((t, i) => `
           <div class="word-tile in-slot" onclick="moveTileToBank(${i})">${t.text}</div>
@@ -3212,7 +3439,7 @@
 
     function checkGrammarAnswer() {
       const q = currentLesson.grammar.questions[currentGrammarIdx];
-      const userSentence = slotTiles.map(t => t.text).join("");
+      const userSentence = slotTiles.map(t => t.text).join("").replace(/[，。！？、\s]/g, "");
       const targetClean = convertScript(q.answer).replace(/[，。！？、\s]/g, "");
       const fb = document.getElementById("grammarFeedbackBox");
       const meaning = getGrammarMeaning(q);
@@ -3220,13 +3447,13 @@
       if (userSentence === targetClean) {
         solvedGrammarSet.add(currentGrammarIdx);
         fb.className = "grammar-feedback-box ok";
-        fb.innerHTML = `<strong>✅ Correct! / 语序完全正确：${convertScript(q.answer)}</strong>${meaning ? `<div style="margin-top:4px;font-size:15px;">🌐 ${escapeHtml(meaning)}</div>` : ""}`;
-        showToast(`🎉 Great! ${convertScript(q.answer)}`);
+        fb.innerHTML = `<strong>✅ 语序正确：${convertScript(q.answer)}</strong>${meaning ? `<div style="margin-top:4px;font-size:15px;">🌐 ${escapeHtml(meaning)}</div>` : ""}`;
+        showToast(`🎉 正确：${convertScript(q.answer)}`);
         speak(q.answer);
       } else {
         fb.className = "grammar-feedback-box warn";
-        fb.innerHTML = `<strong>🤔 Word order check / 语序再调整一下：</strong> ${convertScript(q.hint || "Remember: Subject + Time/Place + 一点儿也/都 + 不/没 + Verb/Adj.")}`;
-        showToast("🤔 Check word order and tap tiles to adjust!");
+        fb.innerHTML = `<strong>🤔 语序再调整一下：</strong> ${convertScript(q.hint || "请按汉语语法顺序重新排列词块。")}`;
+        showToast("🤔 请检查语序！");
       }
     }
 
@@ -3246,8 +3473,14 @@
       if (!items.length) return;
       if (currentFillIdx >= items.length) currentFillIdx = 0;
 
-      document.getElementById("wordBankFillPills").innerHTML = (wb.bank || []).map(w => {
-        const dw = convertScript(w);
+      const bankSet = new Set((wb.bank || []).map(w => convertScript(String(w).trim())));
+      items.forEach(it => {
+        const ans = convertScript(String(it.answer || "").trim());
+        if (ans) bankSet.add(ans);
+      });
+      const finalBank = Array.from(bankSet);
+
+      document.getElementById("wordBankFillPills").innerHTML = finalBank.map(dw => {
         return `<span class="bank-word-pill ${selectedFillWord === dw ? "selected" : ""}" onclick="selectFillWord('${escapeQuotes(dw)}')">${dw}</span>`;
       }).join("");
 
@@ -3261,7 +3494,7 @@
           <span style="background:#e0e7ff; color:#3730a3; padding:5px 14px; border-radius:999px; font-weight:700; font-size:15px;">
             ${currentFillIdx + 1} / ${items.length}
           </span>
-          <button class="primary-btn" style="padding:8px 16px; border-radius:999px; font-size:14px;" onclick="speak('${escapeQuotes(fullSentence)}')">🔊 朗读整句 Listen</button>
+          <button class="primary-btn" style="padding:8px 16px; border-radius:999px; font-size:14px;" onclick="speak('${escapeQuotes(fullSentence)}')">🔊 朗读整句</button>
         </div>
         <div class="focus-sentence-big">
           ${convertScript(it.before)}
@@ -3325,7 +3558,7 @@
         <input type="text" class="transform-live-input"
                value="${escapeHtml(savedDraft)}"
                oninput="transformInputs[${currentTransformIdx}] = this.value"
-               placeholder="课堂练习：学生口述后，老师可在此输入学生造的句子对照..." />
+               placeholder="课堂练习：学生口述后，可在此输入句子对照..." />
 
         <div id="transform-ans-focus" class="transform-answer-banner ${isRevealed ? "revealed" : ""}">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
@@ -3351,7 +3584,32 @@
       speak(list[currentTransformIdx].answer);
     }
 
-    // 6. Chat
+    // 6. Full-Screen Dialogue Practice Modal
+    function openChatModal() {
+      exitTicketPaneOpen = false;
+      syncExitTicketPaneState();
+      renderChatModule();
+      document.getElementById("chatModalOverlay").classList.add("open");
+    }
+
+    function closeChatModal() {
+      document.getElementById("chatModalOverlay").classList.remove("open");
+    }
+
+    function toggleExitTicketPane() {
+      exitTicketPaneOpen = !exitTicketPaneOpen;
+      syncExitTicketPaneState();
+    }
+
+    function syncExitTicketPaneState() {
+      const bodyEl = document.getElementById("chatModalBody");
+      const btnEl = document.getElementById("toggleExitTicketBtn");
+      if (bodyEl) bodyEl.classList.toggle("with-questions", exitTicketPaneOpen);
+      if (btnEl) {
+        btnEl.textContent = exitTicketPaneOpen ? "🙈 收起通关" : "🏁 下课前 1 分钟通关 · Exit Ticket";
+      }
+    }
+
     function setChatMask(mode) {
       chatMaskMode = mode;
       document.getElementById("maskNoneBtn").classList.toggle("active-mode", mode === "none");
@@ -3360,9 +3618,28 @@
       renderChatModule();
     }
 
+    function toggleChatPinyin() {
+      hideChatPy = !hideChatPy;
+      const list = document.getElementById("chatMessagesBox");
+      list.classList.toggle("hide-ruby", hideChatPy);
+      const btn = document.getElementById("toggleChatPyBtn");
+      btn.textContent = hideChatPy ? "🙈 拼音" : "👁️ 字上拼音 Ruby";
+      btn.classList.toggle("off", hideChatPy);
+    }
+
+    function toggleChatTranslation() {
+      hideChatTrans = !hideChatTrans;
+      const list = document.getElementById("chatMessagesBox");
+      list.classList.toggle("hide-text-en", hideChatTrans);
+      const btn = document.getElementById("toggleChatEnBtn");
+      btn.textContent = hideChatTrans ? "🙈 译文" : "👁️ 译文";
+      btn.classList.toggle("off", hideChatTrans);
+    }
+
     function renderChatModule() {
-      const chatData = currentLesson.chat || { sceneTitle: "💬 Role-Play Chat", exitKeywords: [], messages: [] };
-      document.getElementById("chatSceneHeader").textContent = convertScript(chatData.sceneTitle);
+      const chatData = currentLesson.chat || { sceneTitle: "对话练习", exitKeywords: [], messages: [] };
+      const titleEl = document.getElementById("chatModalSceneTitle");
+      if (titleEl) titleEl.textContent = convertScript(chatData.sceneTitle);
       document.getElementById("exitGuideText").textContent = getExitGuideText();
 
       const box = document.getElementById("chatMessagesBox");
@@ -3371,11 +3648,18 @@
         const dText = convertScript(m.text);
         const trans = getLineTranslation({ hanzi: m.text, en: m.en, translations: m.translations });
         return `
-          <div class="chat-row ${m.sender}">
-            <div class="chat-sender">${convertScript(m.name)} (${m.sender})</div>
-            <div class="chat-bubble ${isMasked ? "masked" : ""}" id="chat-bubble-${i}"
-                 onclick="handleBubbleClick(this, '${escapeQuotes(dText)}')">${dText}</div>
-            ${trans ? `<div class="chat-trans">${escapeHtml(trans)}</div>` : ""}
+          <div class="text-line-item ${m.sender === 'B' ? 'role-b' : ''} ${isMasked ? 'masked-row' : ''}" id="chat-line-${i}">
+            <span class="speaker-pill ${m.sender === 'B' ? 'alt' : ''}">${convertScript(m.name)} (${m.sender})</span>
+            <div class="line-body">
+              <div class="chat-mask-placeholder" onclick="revealChatLine(${i}, '${escapeQuotes(dText)}')">
+                🙈 点击揭晓并朗读
+              </div>
+              <div class="chat-line-body-content">
+                <div class="line-hanzi">${renderAlignedRubySentence(m.text, m.pinyin)}</div>
+                ${trans ? `<div class="line-en">${escapeHtml(trans)}</div>` : ""}
+              </div>
+            </div>
+            <button class="audio-mini-btn" title="朗读" onclick="revealChatLine(${i}, '${escapeQuotes(dText)}')">🔊</button>
           </div>
         `;
       }).join("");
@@ -3387,9 +3671,16 @@
       }).join("");
     }
 
-    function handleBubbleClick(el, text) {
-      if (el.classList.contains("masked")) el.classList.remove("masked");
-      speak(text);
+    function revealChatLine(idx, text) {
+      const row = document.getElementById(`chat-line-${idx}`);
+      if (row) {
+        row.classList.remove("masked-row");
+        document.querySelectorAll("#chatMessagesBox .text-line-item").forEach(el => el.classList.remove("speaking"));
+        row.classList.add("speaking");
+      }
+      speak(text, () => {
+        if (row) row.classList.remove("speaking");
+      });
     }
 
     function playAllChat() {
@@ -3397,13 +3688,13 @@
       if (!msgs.length) return;
       let idx = 0;
       function playNext() {
-        document.querySelectorAll(".chat-bubble").forEach(b => b.classList.remove("active-speaking"));
+        document.querySelectorAll("#chatMessagesBox .text-line-item").forEach(el => el.classList.remove("speaking"));
         if (idx >= msgs.length) return;
-        const bubble = document.getElementById(`chat-bubble-${idx}`);
-        if (bubble) {
-          bubble.classList.remove("masked");
-          bubble.classList.add("active-speaking");
-          bubble.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        const row = document.getElementById(`chat-line-${idx}`);
+        if (row) {
+          row.classList.remove("masked-row");
+          row.classList.add("speaking");
+          row.scrollIntoView({ behavior: "smooth", block: "nearest" });
         }
         const text = msgs[idx].text;
         idx++;
@@ -3423,22 +3714,20 @@
       const input = document.getElementById("exitTicketInput");
       const val = input.value.trim();
       if (!val) {
-        showToast("Please enter a sentence first!");
+        showToast("请先输入句子！");
         return;
       }
       const wall = document.getElementById("exitTicketWall");
       const badge = document.createElement("div");
       badge.style.cssText = "background:#ecfdf5; border:1.5px solid #6ee7b7; color:#065f46; padding:10px 12px; border-radius:12px; font-size:14px; font-weight:600;";
-      badge.textContent = `🏅 Exit Sentence: ${val}`;
+      badge.textContent = `🏅 已打卡：${val}`;
       wall.prepend(badge);
       speak(val);
-      showToast("🎉 Exit ticket completed!");
+      showToast("🎉 通关打卡成功！");
       input.value = "";
     }
 
-    // =========================================================
     // SCREENSHOT PASTE (CTRL+V), IMAGE UPLOAD & AI VISION ENGINE
-    // =========================================================
     function addImageBlobToScreenshots(blob) {
       if (!blob || !blob.type || !blob.type.startsWith("image/")) return;
       const reader = new FileReader();
@@ -3481,7 +3770,7 @@
       countEl.textContent = String(attachedScreenshots.length);
 
       if (!attachedScreenshots.length) {
-        listEl.innerHTML = `<span style="font-size: 12px; color: #7e22ce;">截屏后直接按 Ctrl+V 粘贴，或点击「+ 选图片」上传教材截图。</span>`;
+        listEl.innerHTML = `<span style="font-size: 12px; color: #7e22ce;">截屏后直接按 Ctrl+V 粘贴，或点击「+ 选图片」上传截图。</span>`;
         return;
       }
 
@@ -3550,7 +3839,7 @@
       if (val) {
         localStorage.setItem("saved_apiKey", val);
         localStorage.setItem("gemini_mandarin_api_key", val);
-        showToast("🔑 API Key saved locally");
+        showToast("🔑 API Key 已保存");
       }
     }
 
@@ -3756,21 +4045,21 @@
 
       if (file.type.startsWith("image/") || /\.(png|jpe?g|webp)$/i.test(name)) {
         addImageBlobToScreenshots(file);
-        status.textContent = `✅ 已添加图片：${file.name}，点击下方按钮即可识图生成课件！`;
+        status.textContent = `✅ 已添加图片：${file.name}`;
         return;
       }
 
-      status.textContent = `⏳ Parsing ${file.name}...`;
+      status.textContent = `⏳ 正在解析 ${file.name}...`;
 
       try {
         if (name.endsWith(".txt") || name.endsWith(".md")) {
           textarea.value = await file.text();
-          status.textContent = `✅ Extracted ${file.name}. Click Generate Classroom below!`;
+          status.textContent = `✅ 已提取 ${file.name}`;
         } else if (name.endsWith(".docx")) {
           const arrayBuffer = await file.arrayBuffer();
           const result = await mammoth.extractRawText({ arrayBuffer });
           textarea.value = result.value;
-          status.textContent = `✅ Parsed Word file ${file.name}. Click Generate Classroom below!`;
+          status.textContent = `✅ 已解析 Word 文件 ${file.name}`;
         } else if (name.endsWith(".pdf")) {
           const arrayBuffer = await file.arrayBuffer();
           const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
@@ -3778,60 +4067,16 @@
           for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
             const page = await pdf.getPage(pageNum);
             const content = await page.getTextContent();
-            fullText += `--- Page ${pageNum} ---\n` + content.items.map(item => item.str).join(" ") + "\n\n";
+            fullText += `--- 第 ${pageNum} 页 ---\n` + content.items.map(item => item.str).join(" ") + "\n\n";
           }
           textarea.value = fullText.trim();
-          status.textContent = `✅ Parsed PDF (${pdf.numPages} pages). Click Generate Classroom below!`;
+          status.textContent = `✅ 已解析 PDF（共 ${pdf.numPages} 页）`;
         } else {
-          showToast("Please upload .pdf, .docx, .txt, or image (.png/.jpg)");
+          showToast("请上传 .pdf / .docx / .txt 或图片文件");
         }
       } catch (err) {
-        status.textContent = `❌ Parse error: ${err.message}`;
-        showToast("File parse failed; paste text or screenshot directly instead");
-      }
-    }
-
-    async function translateLessonWithAI() {
-      const btn = document.getElementById("aiTranslateBtn");
-      btn.disabled = true;
-      btn.textContent = "⏳ Translating...";
-      try {
-        const payload = {
-          vocab: currentLesson.vocab.map(v => ({ word: v.word, en: v.en })),
-          lessonText: (currentLesson.lessonText || []).map(l => ({ hanzi: l.hanzi, en: l.en })),
-          grammarMeanings: (currentLesson.grammar?.questions || []).map(q => q.meaning || q.answer)
-        };
-        const raw = await callUnifiedAI(
-          `Translate these Chinese vocabulary words, dialogue lines, and grammar sentence meanings into target language "${targetLang}". Return pure JSON only: {"vocabTrans":["..."],"lineTrans":["..."],"grammarTrans":["..."]}\n\n${JSON.stringify(payload)}`,
-          "You are a professional multilingual Chinese teaching assistant. Return strictly valid JSON only.",
-          true
-        );
-        const parsed = parseJsonSafely(raw);
-        if (Array.isArray(parsed.vocabTrans)) {
-          currentLesson.vocab.forEach((v, idx) => {
-            v.translations = v.translations || {};
-            if (parsed.vocabTrans[idx]) v.translations[targetLang] = parsed.vocabTrans[idx];
-          });
-        }
-        if (Array.isArray(parsed.lineTrans)) {
-          (currentLesson.lessonText || []).forEach((l, idx) => {
-            l.translations = l.translations || {};
-            if (parsed.lineTrans[idx]) l.translations[targetLang] = parsed.lineTrans[idx];
-          });
-        }
-        if (Array.isArray(parsed.grammarTrans)) {
-          (currentLesson.grammar?.questions || []).forEach((q, idx) => {
-            q.translations = q.translations || {};
-            if (parsed.grammarTrans[idx]) q.translations[targetLang] = parsed.grammarTrans[idx];
-          });
-        }
-        renderAllModules();
-        showToast(`✅ Translated to ${targetLang.toUpperCase()}!`);
-      } catch (err) {
-        showToast(`Translation error: ${err.message}`);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "🌐 AI Translate / 翻译本课";
+        status.textContent = `❌ 解析失败：${err.message}`;
+        showToast("文件解析失败，可直接粘贴文本或截图");
       }
     }
 
@@ -3844,20 +4089,25 @@
       const hasShots = attachedScreenshots.length > 0;
 
       if (!sourceText && !hasShots) {
-        showToast("请先粘贴/上传 PDF 截图，或上传文件/输入课文内容！");
+        showToast("请先粘贴/上传截图，或输入课文内容！");
         return;
       }
 
       saveApiKey();
       btn.disabled = true;
-      btn.textContent = hasShots ? `⏳ 正在识别 ${attachedScreenshots.length} 张截图并生成课堂...` : "⏳ Generating interactive 6-module lesson...";
-      status.textContent = hasShots
-        ? `Calling ${providerLabel} to read ${attachedScreenshots.length} screenshot(s) and build the lesson...`
-        : `Calling ${providerLabel} to build LEGO breakdowns, word-order drills, and lesson modules...`;
+      btn.textContent = hasShots ? `⏳ 正在识别 ${attachedScreenshots.length} 张截图...` : "⏳ 正在生成 HSK 课堂...";
+      status.textContent = `正在调用 ${providerLabel} 生成课程内容...`;
 
-      const systemPrompt = `You are an expert Chinese language teacher creating an interactive online classroom for foreign students (${persona}).
-Read all provided screenshots and/or text accurately, extract the vocabulary, dialogue/text lines, comprehension questions, character radical breakdowns, word-order/grammar drills, and chat role-play.
-Ensure pattern transformation items (transforms) have semantically equivalent base and answer sentences (e.g., do not rewrite a specific demonstrative '这件衣服' into an indefinite universal negation '一件衣服也不……').
+      const systemPrompt = `You are an expert Chinese language teacher creating an HSK interactive lesson (${persona}).
+Read all provided screenshots and/or text accurately, and generate English ("en") glosses and vivid memory rhymes ("tipZh" & "tipEn") by default.
+
+CRITICAL RULES:
+1. Character decomposition: Only include bricks (>= 2 parts) for characters that genuinely decompose into valid parts. If a character cannot be cleanly split into bricks, set its "bricks": [] rather than inventing forced or inaccurate parts.
+2. Grammar & word-order logic:
+   - In grammar.questions, the concatenation of "tiles" must match "answer" in exact order, and "meaning" must accurately translate "answer".
+   - In grammar.wordBankFill, every item's "answer" must fit naturally in its sentence context and appear in "bank".
+   - In grammar.transforms, "answer" must be a grammatically valid Chinese sentence fulfilling "rule" while keeping the core meaning of "base".
+
 Return strictly valid JSON (no markdown code fences) with fields:
 lessonTitle, targetStudentProfile,
 vocab: [{ word, pinyin, en, tipZh, tipEn, collocations: [], chars: [{ char, bricks: [{ part, py, label, color }] }] }],
@@ -3873,11 +4123,11 @@ grammar: {
   wordBankFill: { bank: [], items: [{ before, after, answer }] },
   transforms: [{ base, rule, answer }]
 },
-chat: { sceneTitle, exitKeywords: [], messages: [{ sender, name, text }] }`;
+chat: { sceneTitle, exitKeywords: [], messages: [{ sender, name, text, en }] }`;
 
       const userPrompt = hasShots
-        ? `请直接读取附加的 ${attachedScreenshots.length} 张教材截图中的内容${sourceText ? "，并结合以下补充文字" : ""}，生成完整的六模块中文互动课件 JSON：\n\n${sourceText}`
-        : `Create a structured Chinese lesson JSON from:\n\n${sourceText}`;
+        ? `请直接读取附加的 ${attachedScreenshots.length} 张教材截图中的内容${sourceText ? "，并结合以下补充文字" : ""}，生成完整的 HSK 互动课堂 JSON：\n\n${sourceText}`
+        : `请根据以下内容生成完整的 HSK 互动课堂 JSON：\n\n${sourceText}`;
 
       try {
         const rawJson = await callUnifiedAI(userPrompt, systemPrompt, true, attachedScreenshots);
@@ -3887,15 +4137,20 @@ chat: { sceneTitle, exitKeywords: [], messages: [{ sender, name, text }] }`;
         document.getElementById("presetBtn4").classList.remove("active");
         document.getElementById("presetBtn5").classList.remove("active");
         renderAllModules();
+
+        if (targetLang !== "en") {
+          await translateCurrentLessonToSelectedLang();
+        }
+
         switchTab("flashcards");
-        status.textContent = `✅ Ready! "${currentLesson.lessonTitle}" is loaded across all modules.`;
-        showToast("🎉 Lesson generated!");
+        status.textContent = `✅ 已生成：${currentLesson.lessonTitle}`;
+        showToast("🎉 HSK 课堂已生成！");
       } catch (err) {
-        status.textContent = `❌ Error: ${err.message}`;
-        showToast(`Generation failed: ${err.message}`);
+        status.textContent = `❌ 生成失败：${err.message}`;
+        showToast(`生成失败：${err.message}`);
       } finally {
         btn.disabled = false;
-        btn.textContent = "🚀 识别截图/内容并生成六模块课堂 · Generate Classroom";
+        btn.textContent = "🚀 生成 HSK 互动课堂";
       }
     }
 
@@ -3918,14 +4173,14 @@ chat: { sceneTitle, exitKeywords: [], messages: [{ sender, name, text }] }`;
       const blob = new Blob([finalHtml], { type: "text/html;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      const safeTitle = (currentLesson.lessonTitle || "Chinese_Lesson").replace(/[\\/:*?"<>|\s]+/g, "_");
+      const safeTitle = (currentLesson.lessonTitle || "HSK学习").replace(/[\\/:*?"<>|\s]+/g, "_");
       a.href = url;
-      a.download = `${safeTitle}_Interactive_Lesson.html`;
+      a.download = `${safeTitle}.html`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast(`💾 Exported: ${safeTitle}_Interactive_Lesson.html`);
+      showToast(`💾 已导出：${safeTitle}.html`);
     }
 
     function shuffleArray(arr) {
