@@ -285,7 +285,7 @@
     .hide-en .fc-en { visibility: hidden; }
 
     /* =========================================================
-       FULL-SCREEN LEGO MODAL (ENLARGED & CONTAINED)
+       FULL-SCREEN LEGO MODAL
        ========================================================= */
     .lego-modal-overlay {
       position: fixed;
@@ -386,7 +386,6 @@
       font-weight: 500;
     }
 
-    /* Enlarged Contained LEGO Stage */
     .lego-stage-wrap {
       flex: 1;
       min-height: 0;
@@ -729,7 +728,7 @@
     @keyframes fadeInDots { to { opacity: 0.9; } }
     @keyframes flowDash { to { stroke-dashoffset: -24; } }
 
-    /* 3. Character Games (Dual LEGO Bricks on Left) */
+    /* 3. Character Games */
     .game-grid-2 { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 20px; }
     @media (max-width: 960px) { .game-grid-2 { grid-template-columns: 1fr; } }
 
@@ -981,9 +980,7 @@
     .enzh-zh-tile.selected { border-color: var(--secondary); background: #fce7f3; }
     .enzh-zh-tile.matched { border-style: solid; border-color: var(--success); background: #d1fae5; color: #065f46; cursor: default; }
 
-    /* =========================================================
-       5. GRAMMAR & WORD ORDER (LARGE ONLINE CLASSROOM FOCUS VIEW)
-       ========================================================= */
+    /* 5. Grammar & Word Order */
     .grammar-banner {
       background: linear-gradient(135deg, #eef2ff, #fdf2f8);
       border: 1.5px solid #c7d2fe;
@@ -993,7 +990,7 @@
     }
 
     .formula-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-    .formula-pill { background: #fff; border: 1.5px solid #a5b4fc; color: #3730a3; padding: 7px 14px; border-radius: 12px; font-size: 14.5px; font-weight: 700; }
+    .formula-pill { background: #fff; border: 1.5px solid #a5b4fc; color: #3730a3; padding: 7px 14px; border-radius: 12px; font-size: 15px; font-weight: 700; }
 
     .stage-switcher { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 
@@ -1001,9 +998,9 @@
       border: 1.5px solid #cbd5e1;
       background: #fff;
       color: #334155;
-      padding: 9px 16px;
+      padding: 10px 18px;
       border-radius: 12px;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -1014,32 +1011,35 @@
       background: #fff;
       border-radius: 22px;
       border: 1.5px solid var(--border);
-      padding: 26px 28px;
+      padding: 28px 32px;
       box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
     }
 
-    .q-nav-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
-    .q-pill { border: 1.5px solid #cbd5e1; background: #f8fafc; padding: 7px 15px; border-radius: 999px; font-size: 14px; font-weight: 700; cursor: pointer; }
-    .q-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .q-pill.solved { background: #dcfce7; border-color: #16a34a; color: #15803d; }
+    .grammar-stage1-prompt {
+      font-family: var(--kaiti);
+      font-size: clamp(26px, 2.6vw, 34px);
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.5;
+    }
 
     .grammar-meaning-cue {
-      margin-top: 8px;
-      font-size: 16px;
+      margin-top: 10px;
+      font-size: 18px;
       font-weight: 600;
       color: #4f46e5;
       background: #eef2ff;
       display: inline-block;
-      padding: 6px 14px;
-      border-radius: 10px;
+      padding: 8px 16px;
+      border-radius: 12px;
     }
 
     .grammar-feedback-box {
-      margin-top: 14px;
-      padding: 14px 18px;
+      margin-top: 16px;
+      padding: 16px 20px;
       border-radius: 14px;
-      font-size: 15.5px;
-      line-height: 1.5;
+      font-size: 18px;
+      line-height: 1.55;
       display: none;
     }
 
@@ -1047,53 +1047,54 @@
     .grammar-feedback-box.warn { display: block; background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; }
 
     .answer-slot {
-      min-height: 64px;
+      min-height: 76px;
       background: #f8fafc;
-      border: 2px dashed #94a3b8;
-      border-radius: 16px;
-      padding: 12px 16px;
+      border: 2.5px dashed #94a3b8;
+      border-radius: 18px;
+      padding: 14px 18px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
-      margin: 16px 0;
+      gap: 12px;
+      margin: 18px 0;
     }
 
-    .word-bank { display: flex; flex-wrap: wrap; gap: 12px; min-height: 54px; margin-bottom: 18px; }
+    .word-bank { display: flex; flex-wrap: wrap; gap: 14px; min-height: 62px; margin-bottom: 20px; }
 
     .word-tile {
       background: #fff;
       border: 2px solid #cbd5e1;
-      box-shadow: 0 3px 0 #cbd5e1;
-      padding: 10px 18px;
-      border-radius: 12px;
-      font-size: 21px;
+      box-shadow: 0 4px 0 #cbd5e1;
+      padding: 12px 22px;
+      border-radius: 14px;
+      font-family: var(--kaiti);
+      font-size: 26px;
       font-weight: 700;
       cursor: pointer;
       user-select: none;
     }
 
     .word-tile:hover { border-color: var(--primary); transform: translateY(-2px); }
-    .word-tile.in-slot { background: #eef2ff; border-color: var(--primary); box-shadow: 0 3px 0 #a5b4fc; color: var(--primary-dark); }
+    .word-tile.in-slot { background: #eef2ff; border-color: var(--primary); box-shadow: 0 4px 0 #a5b4fc; color: var(--primary-dark); }
 
-    /* Stage 2: Large Single-Question Focus View */
     .bank-box {
       background: #f8fafc;
       border: 2px dashed #94a3b8;
-      border-radius: 16px;
-      padding: 14px 18px;
+      border-radius: 18px;
+      padding: 16px 20px;
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 20px;
+      gap: 14px;
+      margin-bottom: 22px;
     }
 
     .bank-word-pill {
       background: #fff;
       border: 2px solid #cbd5e1;
-      padding: 8px 18px;
+      padding: 10px 22px;
       border-radius: 999px;
-      font-size: 20px;
+      font-family: var(--kaiti);
+      font-size: 24px;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.15s;
@@ -1105,58 +1106,57 @@
     .focus-stage-box {
       background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
       border: 2px solid #e0e7ff;
-      border-radius: 20px;
-      padding: 26px 28px;
-      margin-bottom: 18px;
+      border-radius: 22px;
+      padding: 30px 32px;
+      margin-bottom: 20px;
     }
 
     .focus-sentence-big {
       font-family: var(--kaiti);
-      font-size: clamp(26px, 2.6vw, 34px);
+      font-size: clamp(30px, 3vw, 40px);
       font-weight: 700;
       color: #0f172a;
-      line-height: 1.6;
+      line-height: 1.65;
     }
 
     .fill-blank-btn {
       display: inline-block;
-      min-width: 124px;
-      padding: 2px 16px;
-      border-bottom: 3px solid var(--primary);
+      min-width: 140px;
+      padding: 2px 18px;
+      border-bottom: 3.5px solid var(--primary);
       background: #fff;
       color: var(--primary-dark);
       font-family: var(--kaiti);
-      font-size: clamp(26px, 2.6vw, 34px);
+      font-size: clamp(30px, 3vw, 40px);
       font-weight: 700;
       border-radius: 8px 8px 0 0;
       cursor: pointer;
       text-align: center;
-      margin: 0 6px;
+      margin: 0 8px;
       box-shadow: 0 2px 6px rgba(99, 102, 241, 0.12);
     }
 
     .fill-blank-btn.correct { background: #dcfce7; border-bottom-color: #16a34a; color: #15803d; }
 
-    /* Stage 3: Large Single-Question Pattern Transformation */
     .transform-rule-badge {
       display: inline-block;
       background: #fce7f3;
       color: #be185d;
       border: 1.5px solid #f9a8d4;
-      padding: 7px 16px;
+      padding: 8px 18px;
       border-radius: 12px;
-      font-size: clamp(16px, 1.4vw, 19px);
+      font-size: clamp(18px, 1.6vw, 22px);
       font-weight: 700;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .transform-live-input {
       width: 100%;
-      margin-top: 16px;
+      margin-top: 18px;
       border: 2px solid #cbd5e1;
       border-radius: 14px;
-      padding: 12px 16px;
-      font-size: clamp(20px, 1.8vw, 24px);
+      padding: 14px 18px;
+      font-size: clamp(22px, 2vw, 28px);
       font-family: var(--kaiti);
       font-weight: 700;
       color: #0f172a;
@@ -1168,16 +1168,16 @@
 
     .transform-answer-banner {
       display: none;
-      margin-top: 16px;
-      padding: 16px 20px;
+      margin-top: 18px;
+      padding: 18px 22px;
       border-radius: 16px;
       background: #ecfdf5;
       border: 2px solid #6ee7b7;
       color: #065f46;
       font-family: var(--kaiti);
-      font-size: clamp(25px, 2.4vw, 32px);
+      font-size: clamp(28px, 2.8vw, 38px);
       font-weight: 700;
-      line-height: 1.5;
+      line-height: 1.55;
     }
 
     .transform-answer-banner.revealed { display: block; animation: fadeIn 0.2s ease; }
@@ -1249,7 +1249,9 @@
     .kw-chips { display: flex; flex-wrap: wrap; gap: 8px; }
     .kw-chip { background: #fef3c7; border: 1.5px solid #f59e0b; color: #92400e; padding: 5px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; cursor: pointer; }
 
-    /* Builder */
+    /* =========================================================
+       BUILDER + SCREENSHOT PASTE & IMAGE UPLOAD
+       ========================================================= */
     .builder-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 20px; }
     @media (max-width: 900px) { .builder-grid { grid-template-columns: 1fr; } }
     .builder-card { background: #fff; border-radius: 20px; border: 1.5px solid var(--border); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
@@ -1258,16 +1260,69 @@
       border: 2.5px dashed #a5b4fc;
       background: #eef2ff;
       border-radius: 16px;
-      padding: 24px 16px;
+      padding: 20px 16px;
       text-align: center;
       cursor: pointer;
     }
 
     .dropzone:hover, .dropzone.dragover { background: #e0e7ff; border-color: var(--primary-dark); }
+
+    .shot-bar {
+      border: 1.5px dashed #c4b5fd;
+      background: #faf5ff;
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .shot-preview-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .shot-thumb-item {
+      position: relative;
+      width: 112px;
+      height: 78px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid #ddd6fe;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .shot-thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .shot-remove-btn {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .shot-remove-btn:hover { background: #dc2626; }
+
     .form-label { font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 5px; display: block; }
     .form-input, .form-select, .form-textarea { width: 100%; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 10px 12px; font-size: 14px; font-family: inherit; outline: none; }
     .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--primary); }
-    .form-textarea { min-height: 220px; resize: vertical; line-height: 1.5; }
+    .form-textarea { min-height: 180px; resize: vertical; line-height: 1.5; }
 
     .primary-btn {
       border: none;
@@ -1472,7 +1527,7 @@
       </div>
     </section>
 
-    <!-- 5. WORD ORDER & GRAMMAR 3-STAGE TRAINING (LARGE FOCUS MODE) -->
+    <!-- 5. WORD ORDER & GRAMMAR 3-STAGE TRAINING -->
     <section id="panel-grammar" class="panel">
       <div class="grammar-banner">
         <div style="font-size: 15px; font-weight: 700; color: #312e81;" id="grammarTitle">🎯 核心语序与句式公式</div>
@@ -1480,57 +1535,46 @@
       </div>
 
       <div class="stage-switcher">
-        <button class="stage-btn active" id="stageBtn1" onclick="switchGrammarStage(1)">第一阶：连词成句（词块排语序）</button>
-        <button class="stage-btn" id="stageBtn2" onclick="switchGrammarStage(2)">第二阶：选词填空（一屏一题大字版）</button>
-        <button class="stage-btn" id="stageBtn3" onclick="switchGrammarStage(3)">第三阶：句式改写（一屏一题大字版）</button>
+        <button class="stage-btn active" id="stageBtn1" onclick="switchGrammarStage(1)">第一阶：连词成句</button>
+        <button class="stage-btn" id="stageBtn2" onclick="switchGrammarStage(2)">第二阶：选词填空</button>
+        <button class="stage-btn" id="stageBtn3" onclick="switchGrammarStage(3)">第三阶：句式改写</button>
       </div>
 
-      <!-- Stage 1 -->
       <div id="grammarStage1" class="grammar-card">
-        <div id="grammarQuestionPills" class="q-nav-pills"></div>
-
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-          <span id="grammarPromptTag" style="background: #fce7f3; color: #be185d; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;"></span>
-          <button class="pill-toggle" onclick="toggleGrammarHint()">💡 语序提示 Word Order Hint</button>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+          <span id="grammarProgressCounter" style="font-size: 15px; font-weight: 700; color: #64748b;">1 / 6</span>
+          <button class="pill-toggle" onclick="toggleGrammarHint()">💡 语序提示 Hint</button>
         </div>
 
-        <h3 id="grammarPromptText" style="font-size: 21px; margin-top: 10px; color: #0f172a;"></h3>
+        <div id="grammarPromptText" class="grammar-stage1-prompt"></div>
         <div id="grammarMeaningCue" class="grammar-meaning-cue"></div>
-        <div id="grammarHintBox" style="display: none; margin-top: 8px; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 8px 12px; border-radius: 10px; font-size: 14px;"></div>
+        <div id="grammarHintBox" style="display: none; margin-top: 10px; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 10px 14px; border-radius: 12px; font-size: 16px; font-weight: 600;"></div>
 
         <div id="grammarAnswerSlot" class="answer-slot"></div>
         <div id="grammarWordBank" class="word-bank"></div>
 
-        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-          <button class="primary-btn" onclick="checkGrammarAnswer()">✅ 检查语序并朗读 Check & Speak</button>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+          <button class="primary-btn" style="font-size: 15px; padding: 11px 20px;" onclick="checkGrammarAnswer()">✅ 检查语序并朗读 Check & Speak</button>
           <button class="secondary-btn" onclick="resetCurrentGrammar()">↩️ 重排 Reset</button>
+          <button class="secondary-btn" onclick="prevGrammarQuestion()">⬅️ 上一题 Prev</button>
           <button class="secondary-btn" onclick="nextGrammarQuestion()">➡️ 下一题 Next</button>
         </div>
 
         <div id="grammarFeedbackBox" class="grammar-feedback-box"></div>
       </div>
 
-      <!-- Stage 2: Single-Question Large Focus Mode -->
       <div id="grammarStage2" class="grammar-card" style="display: none;">
-        <div id="fillNavPills" class="q-nav-pills"></div>
-
-        <div style="font-size: 15px; font-weight: 700; color: #334155; margin-bottom: 10px;">
-          📌 先点选下方词库中的一个词，再点句子里的横线填入：
-        </div>
         <div id="wordBankFillPills" class="bank-box"></div>
 
         <div id="wordBankFillFocusBox" class="focus-stage-box"></div>
 
         <div style="display: flex; gap: 12px; flex-wrap: wrap;">
           <button class="secondary-btn" onclick="navFillQuestion(-1)">⬅️ 上一题 Prev</button>
-          <button class="primary-btn" onclick="navFillQuestion(1)">下一题 Next ➡️</button>
+          <button class="primary-btn" style="font-size: 15px; padding: 11px 20px;" onclick="navFillQuestion(1)">下一题 Next ➡️</button>
         </div>
       </div>
 
-      <!-- Stage 3: Single-Question Large Focus Mode -->
       <div id="grammarStage3" class="grammar-card" style="display: none;">
-        <div id="transformNavPills" class="q-nav-pills"></div>
-
         <div id="transformFocusBox" class="focus-stage-box"></div>
 
         <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
@@ -1572,17 +1616,31 @@
       </div>
     </section>
 
-    <!-- BUILDER -->
+    <!-- BUILDER (WITH SCREENSHOT PASTE & IMAGE UPLOAD) -->
     <section id="panel-builder" class="panel">
       <div class="builder-grid">
         <div class="builder-card">
-          <h3 style="font-size: 18px; color: #312e81;">📂 1. 上传文件或设置参数 · Upload & Settings</h3>
+          <h3 style="font-size: 18px; color: #312e81;">📂 1. 上传文件 / 截图识图 · Upload & Screenshots</h3>
 
           <div id="fileDropzone" class="dropzone" onclick="document.getElementById('fileInput').click()">
-            <div style="font-size: 32px; margin-bottom: 6px;">📄</div>
-            <div style="font-weight: 700; font-size: 15px; color: #3730a3;">Click or drag & drop a lesson file here</div>
-            <div style="font-size: 12.5px; color: #64748b; margin-top: 4px;">Supports .pdf / .docx (Word) / .txt / .md (parsed locally in browser)</div>
-            <input type="file" id="fileInput" accept=".pdf,.docx,.txt,.md" style="display: none;" onchange="handleFileSelect(event)" />
+            <div style="font-size: 30px; margin-bottom: 6px;">📄 🖼️</div>
+            <div style="font-weight: 700; font-size: 15px; color: #3730a3;">点击上传文档或图片（支持 PDF / Word / TXT / PNG / JPG）</div>
+            <div style="font-size: 12.5px; color: #64748b; margin-top: 4px;">也可以在右侧框内直接按 <b>Ctrl+V</b> 粘贴 PDF 截图！</div>
+            <input type="file" id="fileInput" accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.webp" multiple style="display: none;" onchange="handleFileSelect(event)" />
+          </div>
+
+          <div class="shot-bar" id="screenshotDropzone">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span style="font-size: 13px; font-weight: 700; color: #6b21a8;">📸 已添加的 PDF 截图（<span id="shotCountText">0</span> 张）</span>
+              <div style="display: flex; gap: 6px;">
+                <button type="button" class="pill-toggle" onclick="document.getElementById('shotFileInput').click()">+ 选图片</button>
+                <button type="button" class="pill-toggle off" onclick="clearScreenshots()">🗑️ 清空截图</button>
+              </div>
+              <input type="file" id="shotFileInput" accept="image/*" multiple style="display: none;" onchange="handleScreenshotInput(event)" />
+            </div>
+            <div id="screenshotPreviewList" class="shot-preview-list">
+              <span style="font-size: 12px; color: #7e22ce;">截屏后直接按 Ctrl+V 粘贴，或点击「+ 选图片」上传教材截图。</span>
+            </div>
           </div>
 
           <div>
@@ -1595,8 +1653,20 @@
           </div>
 
           <div>
-            <label class="form-label">🔑 Gemini API Key（保存在本地浏览器，导出课件时自动清除）</label>
-            <input type="password" id="geminiApiKeyInput" class="form-input" placeholder="Enter AIzaSy... Gemini API Key" onchange="saveApiKey()" />
+            <label class="form-label">🤖 AI 模型 · Model Provider</label>
+            <select id="modelProvider" class="form-select" onchange="onProviderChange()">
+              <option value="deepseek" selected>DeepSeek (deepseek-chat)</option>
+              <option value="openai">OpenAI (gpt-4o-mini)</option>
+              <option value="claude">Claude (claude-3-5-haiku)</option>
+              <option value="gemini-3.5-flash-lite">Google Gemini 3.5 Flash-Lite（免费层）</option>
+              <option value="gemini-3.8-flash">Google Gemini 3.8 Flash（免费层）</option>
+              <option value="zhipu">智谱 GLM (glm-4.7-flash)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="form-label">🔑 API Key（仅保存在当前浏览器本地，导出课件时会自动清除）</label>
+            <input type="password" id="apiKeyInput" class="form-input" placeholder="sk-..." onchange="saveApiKey()" />
           </div>
 
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -1606,14 +1676,14 @@
         </div>
 
         <div class="builder-card">
-          <h3 style="font-size: 18px; color: #be185d;">✍️ 2. 课文、生词与语法内容 · Lesson Text</h3>
-          <textarea id="rawSourceTextarea" class="form-textarea" placeholder="Extracted text from your file will appear here, or paste dialogue, vocabulary, and grammar notes directly..."></textarea>
+          <h3 style="font-size: 18px; color: #be185d;">✍️ 2. 粘贴截图（Ctrl+V）或编辑课文内容</h3>
+          <textarea id="rawSourceTextarea" class="form-textarea" placeholder="在这里直接按 Ctrl+V 粘贴 PDF 截图，或粘贴课文对话、生词表和语法点..."></textarea>
 
           <button class="primary-btn" id="generateLessonBtn" style="padding: 13px 20px; font-size: 15px;" onclick="generateLessonWithAI()">
-            🚀 一键生成六模块互动课堂 · Generate Classroom
+            🚀 识别截图/内容并生成六模块课堂 · Generate Classroom
           </button>
           <p id="builderStatusText" style="font-size: 13px; color: #64748b;">
-            Tip: After generating, click "💾 Export HTML" in the top bar to save a standalone offline lesson file.
+            提示：粘贴截图后建议使用 Google Gemini 或 OpenAI 模型直接识图生成；完成后点右上角「💾 Export HTML」导出离线课件。
           </p>
         </div>
       </div>
@@ -2321,6 +2391,9 @@
     let hideTextPy = false;
     let hideTextTrans = false;
 
+    // Attached screenshots list: [{ mimeType: "image/png", base64: "..." }]
+    let attachedScreenshots = [];
+
     let selectedClueId = null;
     let selectedTargetChar = null;
     let matchedIds = new Set();
@@ -2350,12 +2423,21 @@
     let chatMaskMode = "none";
 
     window.addEventListener("DOMContentLoaded", () => {
-      const savedKey = localStorage.getItem("gemini_mandarin_api_key");
+      const savedProvider = localStorage.getItem("saved_modelProvider");
+      if (savedProvider) {
+        const provSelect = document.getElementById("modelProvider");
+        if (provSelect) provSelect.value = savedProvider;
+      }
+
+      const savedKey = localStorage.getItem("saved_apiKey") || localStorage.getItem("gemini_mandarin_api_key");
       if (savedKey) {
-        const keyInput = document.getElementById("geminiApiKeyInput");
+        const keyInput = document.getElementById("apiKeyInput");
         if (keyInput) keyInput.value = savedKey;
       }
+
+      updateApiKeyPlaceholder();
       setupDropzone();
+      setupScreenshotPaste();
       updateScriptButtons();
       renderAllModules();
       fillBuilderTextareaFromLesson(currentLesson);
@@ -2727,7 +2809,7 @@
       }
     }
 
-    // 3. Character Games (Dual LEGO Bricks on Left)
+    // 3. Character Games
     function parseClueParts(pair) {
       if (Array.isArray(pair.parts) && pair.parts.length) return pair.parts;
       if (pair.clue) {
@@ -3036,7 +3118,7 @@
       showToast("🔄 Shuffled");
     }
 
-    // 5. Word Order & Grammar 3-Stage Training (Large Single-Question Focus Mode)
+    // 5. Word Order & Grammar 3-Stage Training
     function switchGrammarStage(stageNum) {
       [1, 2, 3].forEach(n => {
         document.getElementById(`stageBtn${n}`).classList.toggle("active", n === stageNum);
@@ -3074,7 +3156,7 @@
       slotTiles = [];
       bankTiles = shuffleArray(q.tiles.map((text, i) => ({ id: `${idx}-${i}`, text: convertScript(text) })));
 
-      document.getElementById("grammarPromptTag").textContent = convertScript(q.tag || `Q${idx + 1}`);
+      document.getElementById("grammarProgressCounter").textContent = `${idx + 1} / ${questions.length}`;
       document.getElementById("grammarPromptText").textContent = convertScript(q.prompt);
 
       const meaning = getGrammarMeaning(q);
@@ -3090,18 +3172,7 @@
       fb.className = "grammar-feedback-box";
       fb.textContent = "";
 
-      renderGrammarPills();
       renderGrammarTiles();
-    }
-
-    function renderGrammarPills() {
-      const questions = currentLesson.grammar.questions || [];
-      document.getElementById("grammarQuestionPills").innerHTML = questions.map((q, idx) => `
-        <button class="q-pill ${idx === currentGrammarIdx ? "active" : ""} ${solvedGrammarSet.has(idx) ? "solved" : ""}"
-                onclick="loadGrammarQuestion(${idx})">
-          ${solvedGrammarSet.has(idx) ? "✅ " : ""}${idx + 1}. ${convertScript(q.tag)}
-        </button>
-      `).join("");
     }
 
     function renderGrammarTiles() {
@@ -3109,7 +3180,7 @@
       const bankEl = document.getElementById("grammarWordBank");
 
       if (slotTiles.length === 0) {
-        slotEl.innerHTML = `<span style="color: #94a3b8; font-size: 15px;">Tap word tiles below in order to build the sentence...</span>`;
+        slotEl.innerHTML = `<span style="color: #94a3b8; font-size: 16px;">Tap word tiles below in order to build the sentence...</span>`;
       } else {
         slotEl.innerHTML = slotTiles.map((t, i) => `
           <div class="word-tile in-slot" onclick="moveTileToBank(${i})">${t.text}</div>
@@ -3148,9 +3219,8 @@
 
       if (userSentence === targetClean) {
         solvedGrammarSet.add(currentGrammarIdx);
-        renderGrammarPills();
         fb.className = "grammar-feedback-box ok";
-        fb.innerHTML = `<strong>✅ Correct! / 语序完全正确：${convertScript(q.answer)}</strong>${meaning ? `<div style="margin-top:4px;font-size:14px;">🌐 ${escapeHtml(meaning)}</div>` : ""}`;
+        fb.innerHTML = `<strong>✅ Correct! / 语序完全正确：${convertScript(q.answer)}</strong>${meaning ? `<div style="margin-top:4px;font-size:15px;">🌐 ${escapeHtml(meaning)}</div>` : ""}`;
         showToast(`🎉 Great! ${convertScript(q.answer)}`);
         speak(q.answer);
       } else {
@@ -3161,21 +3231,20 @@
     }
 
     function resetCurrentGrammar() { loadGrammarQuestion(currentGrammarIdx); }
-    function nextGrammarQuestion() { loadGrammarQuestion((currentGrammarIdx + 1) % currentLesson.grammar.questions.length); }
+    function prevGrammarQuestion() {
+      const total = currentLesson.grammar.questions.length;
+      loadGrammarQuestion((currentGrammarIdx - 1 + total) % total);
+    }
+    function nextGrammarQuestion() {
+      const total = currentLesson.grammar.questions.length;
+      loadGrammarQuestion((currentGrammarIdx + 1) % total);
+    }
 
-    // Stage 2: Single-Question Large Focus Mode
     function renderWordBankFill() {
       const wb = currentLesson.grammar.wordBankFill || { bank: [], items: [] };
       const items = wb.items || [];
       if (!items.length) return;
       if (currentFillIdx >= items.length) currentFillIdx = 0;
-
-      document.getElementById("fillNavPills").innerHTML = items.map((_, idx) => `
-        <button class="q-pill ${idx === currentFillIdx ? "active" : ""} ${solvedFillMap[idx] ? "solved" : ""}"
-                onclick="selectFillQuestion(${idx})">
-          ${solvedFillMap[idx] ? "✅ " : ""}第 ${idx + 1} 题
-        </button>
-      `).join("");
 
       document.getElementById("wordBankFillPills").innerHTML = (wb.bank || []).map(w => {
         const dw = convertScript(w);
@@ -3188,11 +3257,11 @@
       const fullSentence = convertScript(it.before) + ans + convertScript(it.after);
 
       document.getElementById("wordBankFillFocusBox").innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <span style="background:#e0e7ff; color:#3730a3; padding:5px 14px; border-radius:999px; font-weight:700; font-size:14px;">
-            题目 ${currentFillIdx + 1} / ${items.length}
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <span style="background:#e0e7ff; color:#3730a3; padding:5px 14px; border-radius:999px; font-weight:700; font-size:15px;">
+            ${currentFillIdx + 1} / ${items.length}
           </span>
-          <button class="primary-btn" style="padding:7px 14px; border-radius:999px;" onclick="speak('${escapeQuotes(fullSentence)}')">🔊 朗读整句 Listen</button>
+          <button class="primary-btn" style="padding:8px 16px; border-radius:999px; font-size:14px;" onclick="speak('${escapeQuotes(fullSentence)}')">🔊 朗读整句 Listen</button>
         </div>
         <div class="focus-sentence-big">
           ${convertScript(it.before)}
@@ -3202,11 +3271,6 @@
           ${convertScript(it.after)}
         </div>
       `;
-    }
-
-    function selectFillQuestion(idx) {
-      currentFillIdx = idx;
-      renderWordBankFill();
     }
 
     function navFillQuestion(delta) {
@@ -3238,18 +3302,10 @@
       }
     }
 
-    // Stage 3: Single-Question Large Focus Mode
     function renderPatternTransforms() {
       const list = currentLesson.grammar.transforms || [];
       if (!list.length) return;
       if (currentTransformIdx >= list.length) currentTransformIdx = 0;
-
-      document.getElementById("transformNavPills").innerHTML = list.map((_, idx) => `
-        <button class="q-pill ${idx === currentTransformIdx ? "active" : ""} ${solvedTransformSet.has(idx) ? "solved" : ""}"
-                onclick="selectTransformQuestion(${idx})">
-          ${solvedTransformSet.has(idx) ? "✅ " : ""}第 ${idx + 1} 题
-        </button>
-      `).join("");
 
       const t = list[currentTransformIdx];
       const ans = convertScript(t.answer);
@@ -3257,7 +3313,7 @@
       const savedDraft = transformInputs[currentTransformIdx] || "";
 
       document.getElementById("transformFocusBox").innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <span class="transform-rule-badge">${currentTransformIdx + 1} / ${list.length} · ${convertScript(t.rule)}</span>
           <button class="secondary-btn" onclick="speak('${escapeQuotes(convertScript(t.base))}')">🔊 朗读原句</button>
         </div>
@@ -3278,11 +3334,6 @@
           </div>
         </div>
       `;
-    }
-
-    function selectTransformQuestion(idx) {
-      currentTransformIdx = idx;
-      renderPatternTransforms();
     }
 
     function navTransformQuestion(delta) {
@@ -3385,7 +3436,300 @@
       input.value = "";
     }
 
-    // Builder & File Parser
+    // =========================================================
+    // SCREENSHOT PASTE (CTRL+V), IMAGE UPLOAD & AI VISION ENGINE
+    // =========================================================
+    function addImageBlobToScreenshots(blob) {
+      if (!blob || !blob.type || !blob.type.startsWith("image/")) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataUrl = ev.target.result;
+        const match = String(dataUrl).match(/^data:([^;,]+)?;base64,(.+)$/s);
+        if (!match) return;
+        attachedScreenshots.push({
+          mimeType: match[1] || blob.type || "image/png",
+          base64: match[2],
+          previewUrl: dataUrl
+        });
+        renderScreenshotsPreview();
+        showToast(`📸 已添加截图（共 ${attachedScreenshots.length} 张）`);
+      };
+      reader.readAsDataURL(blob);
+    }
+
+    function handleScreenshotInput(e) {
+      const files = Array.from(e.target.files || []);
+      files.forEach(file => addImageBlobToScreenshots(file));
+      e.target.value = "";
+    }
+
+    function removeScreenshotAt(idx) {
+      attachedScreenshots.splice(idx, 1);
+      renderScreenshotsPreview();
+    }
+
+    function clearScreenshots() {
+      attachedScreenshots = [];
+      renderScreenshotsPreview();
+      showToast("🗑️ 已清空截图");
+    }
+
+    function renderScreenshotsPreview() {
+      const listEl = document.getElementById("screenshotPreviewList");
+      const countEl = document.getElementById("shotCountText");
+      if (!listEl || !countEl) return;
+      countEl.textContent = String(attachedScreenshots.length);
+
+      if (!attachedScreenshots.length) {
+        listEl.innerHTML = `<span style="font-size: 12px; color: #7e22ce;">截屏后直接按 Ctrl+V 粘贴，或点击「+ 选图片」上传教材截图。</span>`;
+        return;
+      }
+
+      listEl.innerHTML = attachedScreenshots.map((shot, idx) => `
+        <div class="shot-thumb-item" title="截图 #${idx + 1}">
+          <img src="${shot.previewUrl}" alt="截图 ${idx + 1}" />
+          <button type="button" class="shot-remove-btn" onclick="removeScreenshotAt(${idx})" title="删除此截图">×</button>
+        </div>
+      `).join("");
+    }
+
+    function setupScreenshotPaste() {
+      const handlePaste = (e) => {
+        const builderPanel = document.getElementById("panel-builder");
+        if (!builderPanel || !builderPanel.classList.contains("active")) return;
+        const items = e.clipboardData?.items || [];
+        let foundImage = false;
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].kind === "file" && items[i].type.startsWith("image/")) {
+            const blob = items[i].getAsFile();
+            if (blob) {
+              addImageBlobToScreenshots(blob);
+              foundImage = true;
+            }
+          }
+        }
+        if (foundImage && e.target.id === "rawSourceTextarea") {
+          e.preventDefault();
+        }
+      };
+
+      document.addEventListener("paste", handlePaste);
+
+      const shotDz = document.getElementById("screenshotDropzone");
+      if (shotDz) {
+        shotDz.addEventListener("dragover", (e) => { e.preventDefault(); shotDz.style.background = "#f3e8ff"; });
+        shotDz.addEventListener("dragleave", () => { shotDz.style.background = "#faf5ff"; });
+        shotDz.addEventListener("drop", (e) => {
+          e.preventDefault();
+          shotDz.style.background = "#faf5ff";
+          const files = Array.from(e.dataTransfer.files || []);
+          files.forEach(f => addImageBlobToScreenshots(f));
+        });
+      }
+    }
+
+    const FREE_ZHIPU_KEY = "";
+
+    function updateApiKeyPlaceholder() {
+      const provider = document.getElementById("modelProvider").value;
+      const keyInput = document.getElementById("apiKeyInput");
+      if (!keyInput) return;
+      keyInput.placeholder = provider.startsWith("gemini-")
+        ? "AIza...（Google AI Studio API Key）"
+        : "sk-...";
+    }
+
+    function onProviderChange() {
+      const provider = document.getElementById("modelProvider").value;
+      localStorage.setItem("saved_modelProvider", provider);
+      updateApiKeyPlaceholder();
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById("apiKeyInput").value.trim();
+      if (val) {
+        localStorage.setItem("saved_apiKey", val);
+        localStorage.setItem("gemini_mandarin_api_key", val);
+        showToast("🔑 API Key saved locally");
+      }
+    }
+
+    async function callUnifiedAI(prompt, systemInstruction = "你是一个专业的国际中文与多国语言教学助手。", jsonMode = true, images = []) {
+      let apiKey = document.getElementById("apiKeyInput").value.trim();
+      const provider = document.getElementById("modelProvider").value;
+      const hasImages = Array.isArray(images) && images.length > 0;
+
+      if (provider === "zhipu" || (!apiKey && FREE_ZHIPU_KEY)) {
+        if (!apiKey) apiKey = FREE_ZHIPU_KEY;
+        if (!apiKey) throw new Error("请在右侧填入智谱 API Key！");
+        if (hasImages) {
+          throw new Error("当前选择的智谱文本模型不支持直接看截图，请切换为 Google Gemini 或 OpenAI 模型。");
+        }
+        const res = await fetch("https://open.bigmodel.cn/api/paas/v4/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
+          body: JSON.stringify({
+            model: "glm-4.7-flash",
+            messages: [
+              { role: "system", content: systemInstruction },
+              { role: "user", content: prompt }
+            ],
+            temperature: 0.3
+          })
+        });
+        if (!res.ok) throw new Error(`智谱请求失败 (${res.status})`);
+        const data = await res.json();
+        return data.choices[0].message.content.trim();
+      }
+
+      if (!apiKey) throw new Error("请先在右侧面板填入您的 API Key！");
+
+      if (provider === "gemini-3.5-flash-lite" || provider === "gemini-3.8-flash") {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(provider)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const genConfig = { temperature: 0.35 };
+        if (jsonMode) genConfig.responseMimeType = "application/json";
+
+        const parts = [{ text: prompt }];
+        if (hasImages) {
+          images.forEach(img => {
+            parts.push({
+              inline_data: {
+                mime_type: img.mimeType || "image/png",
+                data: img.base64
+              }
+            });
+          });
+        }
+
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: systemInstruction }] },
+            contents: [{ role: "user", parts }],
+            generationConfig: genConfig
+          })
+        });
+        if (!res.ok) {
+          let detail = "";
+          try {
+            const errData = await res.json();
+            detail = errData?.error?.message || "";
+          } catch (_) {}
+          throw new Error(`Gemini 请求失败 (${res.status})${detail ? ": " + detail : ""}`);
+        }
+        const data = await res.json();
+        const result = (data.candidates?.[0]?.content?.parts || [])
+          .map(p => p.text || "")
+          .join("")
+          .trim();
+        if (!result) throw new Error("Gemini 没有返回可用内容");
+        return result;
+      }
+
+      if (provider === "openai") {
+        const userContent = hasImages
+          ? [
+              { type: "text", text: prompt },
+              ...images.map(img => ({
+                type: "image_url",
+                image_url: { url: `data:${img.mimeType || "image/png"};base64,${img.base64}` }
+              }))
+            ]
+          : prompt;
+
+        const body = {
+          model: "gpt-4o-mini",
+          messages: [
+            { role: "system", content: systemInstruction },
+            { role: "user", content: userContent }
+          ],
+          temperature: 0.35
+        };
+        if (jsonMode) body.response_format = { type: "json_object" };
+
+        const res = await fetch("https://api.openai.com/v1/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) throw new Error(`OpenAI 请求失败 (${res.status})`);
+        const data = await res.json();
+        return data.choices[0].message.content.trim();
+      }
+
+      if (provider === "claude") {
+        const userContent = hasImages
+          ? [
+              ...images.map(img => ({
+                type: "image",
+                source: {
+                  type: "base64",
+                  media_type: img.mimeType || "image/png",
+                  data: img.base64
+                }
+              })),
+              { type: "text", text: prompt }
+            ]
+          : prompt;
+
+        const res = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-api-key": apiKey,
+            "anthropic-version": "2023-06-01",
+            "anthropic-dangerous-direct-browser-access": "true"
+          },
+          body: JSON.stringify({
+            model: "claude-3-5-haiku-20241022",
+            max_tokens: 4096,
+            system: systemInstruction,
+            messages: [{ role: "user", content: userContent }],
+            temperature: 0.35
+          })
+        });
+        if (!res.ok) throw new Error(`Claude 请求失败 (${res.status})`);
+        const data = await res.json();
+        return (data.content || []).map(b => b.text || "").join("").trim();
+      }
+
+      if (hasImages) {
+        throw new Error("DeepSeek 文本模型不支持直接识图，请在上方切换为 Google Gemini 或 OpenAI 模型后生成。");
+      }
+
+      const dsBody = {
+        model: "deepseek-chat",
+        messages: [
+          { role: "system", content: systemInstruction },
+          { role: "user", content: prompt }
+        ],
+        temperature: 0.35
+      };
+      if (jsonMode) dsBody.response_format = { type: "json_object" };
+
+      const res = await fetch("https://api.deepseek.com/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
+        body: JSON.stringify(dsBody)
+      });
+      if (!res.ok) throw new Error(`DeepSeek 请求失败 (${res.status})`);
+      const data = await res.json();
+      return data.choices[0].message.content.trim();
+    }
+
+    function parseJsonSafely(raw) {
+      if (raw && typeof raw === "object") return raw;
+      const s = String(raw || "")
+        .replace(/^\uFEFF/, "")
+        .replace(/^```(?:json)?\s*/i, "")
+        .replace(/\s*```$/, "")
+        .trim();
+      const a = s.indexOf("{"), b = s.lastIndexOf("}");
+      if (a === -1 || b === -1) throw new Error("AI 未返回有效的 JSON 格式，请重试");
+      return JSON.parse(s.slice(a, b + 1));
+    }
+
     function setupDropzone() {
       const dz = document.getElementById("fileDropzone");
       if (!dz) return;
@@ -3394,18 +3738,28 @@
       dz.addEventListener("drop", (e) => {
         e.preventDefault();
         dz.classList.remove("dragover");
-        if (e.dataTransfer.files && e.dataTransfer.files[0]) processUploadedFile(e.dataTransfer.files[0]);
+        const files = Array.from(e.dataTransfer.files || []);
+        files.forEach(f => processUploadedFile(f));
       });
     }
 
     function handleFileSelect(e) {
-      if (e.target.files && e.target.files[0]) processUploadedFile(e.target.files[0]);
+      const files = Array.from(e.target.files || []);
+      files.forEach(f => processUploadedFile(f));
+      e.target.value = "";
     }
 
     async function processUploadedFile(file) {
       const status = document.getElementById("builderStatusText");
       const textarea = document.getElementById("rawSourceTextarea");
       const name = file.name.toLowerCase();
+
+      if (file.type.startsWith("image/") || /\.(png|jpe?g|webp)$/i.test(name)) {
+        addImageBlobToScreenshots(file);
+        status.textContent = `✅ 已添加图片：${file.name}，点击下方按钮即可识图生成课件！`;
+        return;
+      }
+
       status.textContent = `⏳ Parsing ${file.name}...`;
 
       try {
@@ -3429,28 +3783,15 @@
           textarea.value = fullText.trim();
           status.textContent = `✅ Parsed PDF (${pdf.numPages} pages). Click Generate Classroom below!`;
         } else {
-          showToast("Please upload .pdf, .docx, or .txt");
+          showToast("Please upload .pdf, .docx, .txt, or image (.png/.jpg)");
         }
       } catch (err) {
         status.textContent = `❌ Parse error: ${err.message}`;
-        showToast("File parse failed; paste text directly instead");
-      }
-    }
-
-    function saveApiKey() {
-      const val = document.getElementById("geminiApiKeyInput").value.trim();
-      if (val) {
-        localStorage.setItem("gemini_mandarin_api_key", val);
-        showToast("🔑 API Key saved locally");
+        showToast("File parse failed; paste text or screenshot directly instead");
       }
     }
 
     async function translateLessonWithAI() {
-      const apiKey = (document.getElementById("geminiApiKeyInput").value || localStorage.getItem("gemini_mandarin_api_key") || "").trim();
-      if (!apiKey) {
-        showToast("Enter your Gemini API Key in Import Lesson to translate custom lessons!");
-        return;
-      }
       const btn = document.getElementById("aiTranslateBtn");
       btn.disabled = true;
       btn.textContent = "⏳ Translating...";
@@ -3460,19 +3801,12 @@
           lessonText: (currentLesson.lessonText || []).map(l => ({ hanzi: l.hanzi, en: l.en })),
           grammarMeanings: (currentLesson.grammar?.questions || []).map(q => q.meaning || q.answer)
         };
-        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{
-              role: "user",
-              parts: [{ text: `Translate these Chinese vocabulary words, dialogue lines, and grammar sentence meanings into target language "${targetLang}". Return pure JSON only: {"vocabTrans":["..."],"lineTrans":["..."],"grammarTrans":["..."]}\n\n${JSON.stringify(payload)}` }]
-            }],
-            generationConfig: { responseMimeType: "application/json", temperature: 0.3 }
-          })
-        });
-        const data = await resp.json();
-        const parsed = JSON.parse(data.candidates[0].content.parts[0].text);
+        const raw = await callUnifiedAI(
+          `Translate these Chinese vocabulary words, dialogue lines, and grammar sentence meanings into target language "${targetLang}". Return pure JSON only: {"vocabTrans":["..."],"lineTrans":["..."],"grammarTrans":["..."]}\n\n${JSON.stringify(payload)}`,
+          "You are a professional multilingual Chinese teaching assistant. Return strictly valid JSON only.",
+          true
+        );
+        const parsed = parseJsonSafely(raw);
         if (Array.isArray(parsed.vocabTrans)) {
           currentLesson.vocab.forEach((v, idx) => {
             v.translations = v.translations || {};
@@ -3502,28 +3836,27 @@
     }
 
     async function generateLessonWithAI() {
-      const apiKey = document.getElementById("geminiApiKeyInput").value.trim();
       const sourceText = document.getElementById("rawSourceTextarea").value.trim();
       const persona = document.getElementById("studentPersonaSelect").value;
+      const providerLabel = document.getElementById("modelProvider").selectedOptions[0]?.textContent || "AI";
       const btn = document.getElementById("generateLessonBtn");
       const status = document.getElementById("builderStatusText");
+      const hasShots = attachedScreenshots.length > 0;
 
-      if (!apiKey) {
-        showToast("Please enter your Gemini API Key first!");
-        document.getElementById("geminiApiKeyInput").focus();
-        return;
-      }
-      if (!sourceText) {
-        showToast("Please upload a file or paste lesson content first!");
+      if (!sourceText && !hasShots) {
+        showToast("请先粘贴/上传 PDF 截图，或上传文件/输入课文内容！");
         return;
       }
 
       saveApiKey();
       btn.disabled = true;
-      btn.textContent = "⏳ Generating interactive 6-module lesson...";
-      status.textContent = "Calling Gemini to build LEGO breakdowns, word-order drills, and lesson modules...";
+      btn.textContent = hasShots ? `⏳ 正在识别 ${attachedScreenshots.length} 张截图并生成课堂...` : "⏳ Generating interactive 6-module lesson...";
+      status.textContent = hasShots
+        ? `Calling ${providerLabel} to read ${attachedScreenshots.length} screenshot(s) and build the lesson...`
+        : `Calling ${providerLabel} to build LEGO breakdowns, word-order drills, and lesson modules...`;
 
       const systemPrompt = `You are an expert Chinese language teacher creating an interactive online classroom for foreign students (${persona}).
+Read all provided screenshots and/or text accurately, extract the vocabulary, dialogue/text lines, comprehension questions, character radical breakdowns, word-order/grammar drills, and chat role-play.
 Ensure pattern transformation items (transforms) have semantically equivalent base and answer sentences (e.g., do not rewrite a specific demonstrative '这件衣服' into an indefinite universal negation '一件衣服也不……').
 Return strictly valid JSON (no markdown code fences) with fields:
 lessonTitle, targetStudentProfile,
@@ -3542,25 +3875,13 @@ grammar: {
 },
 chat: { sceneTitle, exitKeywords: [], messages: [{ sender, name, text }] }`;
 
+      const userPrompt = hasShots
+        ? `请直接读取附加的 ${attachedScreenshots.length} 张教材截图中的内容${sourceText ? "，并结合以下补充文字" : ""}，生成完整的六模块中文互动课件 JSON：\n\n${sourceText}`
+        : `Create a structured Chinese lesson JSON from:\n\n${sourceText}`;
+
       try {
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: [{ role: "user", parts: [{ text: `Create a structured Chinese lesson JSON from:\n\n${sourceText}` }] }],
-            generationConfig: { responseMimeType: "application/json", temperature: 0.65 }
-          })
-        });
-
-        if (!response.ok) {
-          const errData = await response.json().catch(() => ({}));
-          throw new Error(errData.error?.message || `HTTP ${response.status}`);
-        }
-
-        const data = await response.json();
-        const rawJson = data.candidates?.[0]?.content?.parts?.[0]?.text;
-        const parsedLesson = JSON.parse(rawJson);
+        const rawJson = await callUnifiedAI(userPrompt, systemPrompt, true, attachedScreenshots);
+        const parsedLesson = parseJsonSafely(rawJson);
 
         currentLesson = parsedLesson;
         document.getElementById("presetBtn4").classList.remove("active");
@@ -3574,13 +3895,13 @@ chat: { sceneTitle, exitKeywords: [], messages: [{ sender, name, text }] }`;
         showToast(`Generation failed: ${err.message}`);
       } finally {
         btn.disabled = false;
-        btn.textContent = "🚀 一键生成六模块互动课堂 · Generate Classroom";
+        btn.textContent = "🚀 识别截图/内容并生成六模块课堂 · Generate Classroom";
       }
     }
 
     function exportStandaloneHTML() {
       const clonedDoc = document.documentElement.cloneNode(true);
-      const keyInput = clonedDoc.querySelector("#geminiApiKeyInput");
+      const keyInput = clonedDoc.querySelector("#apiKeyInput");
       if (keyInput) keyInput.setAttribute("value", "");
 
       const scripts = clonedDoc.querySelectorAll("script");
